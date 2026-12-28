@@ -19,7 +19,8 @@ for item in CITIES:
     found = get(f"https://geocoding-api.open-meteo.com/v1/search?{q}")["results"]
     best = max(found, key=lambda r: r.get("population", 0))
     es = get(f"https://geocoding-api.open-meteo.com/v1/get?id={best['id']}&language=es")
-    out.append({"id": best["id"], "en": best["name"], "es": es["name"]})
+    ca = get(f"https://geocoding-api.open-meteo.com/v1/get?id={best['id']}&language=ca")
+    out.append({"id": best["id"], "ca": ca["name"], "es": es["name"], "en": best["name"]})
 path = pathlib.Path(__file__).parent.parent / "src/data/cities.json"
 path.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 print(len(out), ", ".join(f"{c['es']}" for c in out))

@@ -1,12 +1,13 @@
 import type { APIRoute } from 'astro';
 import { cityCard, defaultCard } from '../../../lib/card';
+import { isLang } from '../../../lib/i18n';
 import { placeById, forecast } from '../../../lib/weather';
 
 const cache = new Map<string, { at: number; png: Uint8Array }>();
 
 export const GET: APIRoute = async ({ params }) => {
   const lang = params.lang;
-  if (lang !== 'es' && lang !== 'en') return new Response('Not found', { status: 404 });
+  if (!isLang(lang)) return new Response('Not found', { status: 404 });
   const id = params.id!;
   if (id !== 'default' && !/^\d{1,10}$/.test(id)) return new Response('Not found', { status: 404 });
   const key = `${lang}/${id}`;

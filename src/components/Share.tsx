@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Lang } from '../lib/i18n';
 
 const L = {
+  ca: { share: 'Comparteix la previsió', copied: 'Enllaç copiat', fail: 'Copia aquest enllaç:' },
   es: { share: 'Compartir pronóstico', copied: 'Enlace copiado', fail: 'Copia este enlace:' },
   en: { share: 'Share forecast', copied: 'Link copied', fail: 'Copy this link:' },
 };

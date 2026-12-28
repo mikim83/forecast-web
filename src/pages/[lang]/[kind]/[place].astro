@@ -1,12 +1,12 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import View from '../../../views/Forecast.astro';
-import { T, KIND, type Lang } from '../../../lib/i18n';
+import { T, KIND, LANGS, isLang, type Lang } from '../../../lib/i18n';
 import { placeById, forecast, placePath, idFromSlug, type Place, type Forecast } from '../../../lib/weather';
 import { summary, markdown } from '../../../lib/text';
 
 const { lang: l, kind, place: slug } = Astro.params;
-if ((l !== 'es' && l !== 'en') || kind !== KIND[l]) return new Response('Not found', { status: 404 });
+if (!isLang(l) || kind !== KIND[l]) return new Response('Not found', { status: 404 });
 const lang = l as Lang;
 const t = T[lang];
 const id = idFromSlug(slug!);
@@ -19,10 +19,13 @@ try {
     let asked = '';
     try { asked = decodeURIComponent(Astro.url.pathname); } catch { /* URL mal codificada: se redirige */ }
     if (asked !== canonical) return Astro.redirect(encodeURI(canonical), 301);
-    const other: Lang = lang === 'es' ? 'en' : 'es';
-    // El enlace al otro idioma es opcional: si falla no tumba la página
-    const [twin, weather] = await Promise.all([placeById(id, other).catch(() => null), forecast(place.latitude, place.longitude)]);
-    alt = { [lang]: canonical, ...(twin ? { [other]: placePath(twin, other) } : {}) };
+    // Los enlaces a otros idiomas son opcionales: si fallan no tumban la página
+    const others = LANGS.filter((x) => x !== lang);
+    const [twins, weather] = await Promise.all([
+      Promise.all(others.map((x) => placeById(id, x).then((p) => p && [x, placePath(p, x)]).catch(() => null))),
+      forecast(place.latitude, place.longitude),
+    ]);
+    alt = { [lang]: canonical, ...Object.fromEntries(twins.filter((x) => !!x)) };
     data = weather;
   }
 } catch { failed = true; }

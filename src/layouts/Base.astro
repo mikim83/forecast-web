@@ -4,7 +4,8 @@ import '../styles/map.css';
 import font400 from '@fontsource/space-grotesk/files/space-grotesk-latin-400-normal.woff2?url';
 import font700 from '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2?url';
 import Search from '../components/Search';
-import { T, type Lang } from '../lib/i18n';
+import Install from '../components/Install.astro';
+import { T, LANGS, NAME, OG_LOCALE, type Lang } from '../lib/i18n';
 
 interface Props { lang: Lang; title: string; description: string; path?: string; alternates?: Partial<Record<Lang, string>>; markdown?: string; jsonld?: object; noindex?: boolean; image?: number; json?: string; }
 const { lang, title, description, path, alternates, markdown, jsonld, noindex, image, json } = Astro.props;
@@ -12,7 +13,7 @@ const t = T[lang];
 const abs = (p: string) => new URL(p, Astro.site).href;
 // ?v= cambia cada hora para que las apps de mensajería no reutilicen una miniatura vieja
 const card = abs(`/og/${lang}/${image ?? 'default'}.png?v=${new Date().toISOString().slice(0, 13).replace(/\D/g, '')}`);
-const other: Lang = lang === 'es' ? 'en' : 'es';
+const others = LANGS.filter((l) => l !== lang);
 ---
 <!doctype html>
 <html lang={lang}>
@@ -34,7 +35,7 @@ const other: Lang = lang === 'es' ? 'en' : 'es';
   <meta property="og:description" content={description} />
   {path && <meta property="og:url" content={abs(path)} />}
   <meta property="og:site_name" content={t.brand} />
-  <meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'en_GB'} />
+  <meta property="og:locale" content={OG_LOCALE[lang]} />
   <meta property="og:image" content={card} />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
@@ -43,6 +44,10 @@ const other: Lang = lang === 'es' ? 'en' : 'es';
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#1e2d24" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <!-- El aviso de instalación puede llegar antes de que cargue el resto: se guarda aquí -->
+  <script is:inline>addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.installPrompt = e; dispatchEvent(new Event('installready')); });</script>
   {jsonld && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonld).replace(/</g, '\\u003c')} />}
 </head>
 <body>
@@ -50,10 +55,13 @@ const other: Lang = lang === 'es' ? 'en' : 'es';
     <header class="masthead">
       <a class="brand" href={`/?lang=${lang}`}>{t.brand}</a>
       <Search client:idle lang={lang} />
-      <a class="lang" href={alternates?.[other] ?? `/?lang=${other}`} hreflang={other}>{t.other}</a>
+      <nav class="lang" aria-label="Idioma">
+        {others.map((l) => <a href={alternates?.[l] ?? `/?lang=${l}`} hreflang={l} lang={l} title={NAME[l]}>{l.toUpperCase()}</a>)}
+      </nav>
     </header>
     <main><slot /></main>
     <footer>
+      <Install lang={lang} />
       {t.source}: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0) · GeoNames
     </footer>
   </div>

@@ -19,7 +19,7 @@ const now = sky(c.weather_code, lang);
 const shareUrl = place.id ? new URL(placePath(place, lang), Astro.site).href : undefined;
 ---
 <section class="hero">
-  <p class="coords">{dms(place.latitude, 'N', 'S')} · {dms(place.longitude, 'E', lang === 'es' ? 'O' : 'W')} · {t.elevation} {num(data.elevation, lang)} m</p>
+  <p class="coords">{dms(place.latitude, 'N', 'S')} · {dms(place.longitude, 'E', lang === 'en' ? 'W' : 'O')} · {t.elevation} {num(data.elevation, lang)} m</p>
   <h1>{heading}</h1>
   <p class="region">{region(place)} — {t.localTime}: <time datetime={c.time}>{fmt(c.time, lang, { weekday: 'long', hour: '2-digit', minute: '2-digit' })}</time></p>
   <div class="now">

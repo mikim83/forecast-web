@@ -1,13 +1,13 @@
-# Isobara
+# Calima
 
-> Weather forecast (current conditions, next 48 hours, 7 days) for any town in the world. No ads, no JavaScript needed to read the data. Spanish and English. Source: Open-Meteo.com (CC BY 4.0).
+> Weather forecast (current conditions, next 48 hours, 7 days) for any town in the world. No ads, no JavaScript needed to read the data. Catalan, Spanish and English. Source: Open-Meteo.com (CC BY 4.0).
 
 ## How to get a forecast
 
 1. Find the GeoNames id of the place: https://geocoding-api.open-meteo.com/v1/search?name=Lisbon&count=5
 2. Then use any of:
    - JSON: https://forecast.dob-world.com/api/forecast/{id}.json
-   - Markdown: https://forecast.dob-world.com/en/weather/{slug}-{id}.md (Spanish: /es/tiempo/{slug}-{id}.md)
+   - Markdown: https://forecast.dob-world.com/en/weather/{slug}-{id}.md (Catalan: /ca/temps/…, Spanish: /es/tiempo/…)
    - HTML: https://forecast.dob-world.com/en/weather/{slug}-{id}
    The slug is cosmetic: a wrong one redirects to the right one (HTML only).
 
@@ -15,7 +15,7 @@
 
 - By coordinates: https://forecast.dob-world.com/?lat=38.72&lon=-9.14&format=json
 - By postcode: https://forecast.dob-world.com/?zip=10001&country=US&format=md
-- `format` is `json` or `md`; omit it for HTML. `lang` is `en` or `es`.
+- `format` is `json` or `md`; omit it for HTML. `lang` is `ca`, `es` or `en`.
 
 Times are local to the place. Units: °C, mm, km/h, hPa.
 

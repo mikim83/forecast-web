@@ -1,217 +1,260 @@
 [
  {
   "id": 2643743,
-  "en": "London",
-  "es": "Londres"
+  "ca": "Londres",
+  "es": "Londres",
+  "en": "London"
  },
  {
   "id": 2988507,
-  "en": "Paris",
-  "es": "París"
+  "ca": "París",
+  "es": "París",
+  "en": "Paris"
  },
  {
   "id": 3117735,
-  "en": "Madrid",
-  "es": "Madrid"
+  "ca": "Madrid",
+  "es": "Madrid",
+  "en": "Madrid"
  },
  {
   "id": 3128760,
-  "en": "Barcelona",
-  "es": "Barcelona"
+  "ca": "Barcelona",
+  "es": "Barcelona",
+  "en": "Barcelona"
  },
  {
   "id": 2950159,
-  "en": "Berlin",
-  "es": "Berlín"
+  "ca": "Berlín",
+  "es": "Berlín",
+  "en": "Berlin"
  },
  {
   "id": 3169070,
-  "en": "Rome",
-  "es": "Roma"
+  "ca": "Roma",
+  "es": "Roma",
+  "en": "Rome"
  },
  {
   "id": 2267057,
-  "en": "Lisbon",
-  "es": "Lisboa"
+  "ca": "Lisboa",
+  "es": "Lisboa",
+  "en": "Lisbon"
  },
  {
   "id": 2759794,
-  "en": "Amsterdam",
-  "es": "Ámsterdam"
+  "ca": "Amsterdam",
+  "es": "Ámsterdam",
+  "en": "Amsterdam"
  },
  {
   "id": 2761369,
-  "en": "Vienna",
-  "es": "Viena"
+  "ca": "Viena",
+  "es": "Viena",
+  "en": "Vienna"
  },
  {
   "id": 264371,
-  "en": "Athens",
-  "es": "Atenas"
+  "ca": "Atenes",
+  "es": "Atenas",
+  "en": "Athens"
  },
  {
   "id": 2964574,
-  "en": "Dublin",
-  "es": "Dublín"
+  "ca": "Dublín",
+  "es": "Dublín",
+  "en": "Dublin"
  },
  {
   "id": 2673730,
-  "en": "Stockholm",
-  "es": "Estocolmo"
+  "ca": "Estocolm",
+  "es": "Estocolmo",
+  "en": "Stockholm"
  },
  {
   "id": 756135,
-  "en": "Warsaw",
-  "es": "Varsovia"
+  "ca": "Varsòvia",
+  "es": "Varsovia",
+  "en": "Warsaw"
  },
  {
   "id": 745044,
-  "en": "Istanbul",
-  "es": "Estambul"
+  "ca": "Istanbul",
+  "es": "Estambul",
+  "en": "Istanbul"
  },
  {
   "id": 524901,
-  "en": "Moscow",
-  "es": "Moscú"
+  "ca": "Moscou",
+  "es": "Moscú",
+  "en": "Moscow"
  },
  {
   "id": 360630,
-  "en": "Cairo",
-  "es": "El Cairo"
+  "ca": "El Caire",
+  "es": "El Cairo",
+  "en": "Cairo"
  },
  {
   "id": 2332459,
-  "en": "Lagos",
-  "es": "Lagos"
+  "ca": "Lagos",
+  "es": "Lagos",
+  "en": "Lagos"
  },
  {
   "id": 184745,
-  "en": "Nairobi",
-  "es": "Nairobi"
+  "ca": "Nairobi",
+  "es": "Nairobi",
+  "en": "Nairobi"
  },
  {
   "id": 993800,
-  "en": "Johannesburg",
-  "es": "Johannesburgo"
+  "ca": "Johannesburg",
+  "es": "Johannesburgo",
+  "en": "Johannesburg"
  },
  {
   "id": 292223,
-  "en": "Dubai",
-  "es": "Dubái"
+  "ca": "Dubai",
+  "es": "Dubái",
+  "en": "Dubai"
  },
  {
   "id": 1275339,
-  "en": "Mumbai",
-  "es": "Mumbai"
+  "ca": "Mumbai",
+  "es": "Mumbai",
+  "en": "Mumbai"
  },
  {
   "id": 1273294,
-  "en": "Delhi",
-  "es": "Delhi"
+  "ca": "Delhi",
+  "es": "Delhi",
+  "en": "Delhi"
  },
  {
   "id": 1609350,
-  "en": "Bangkok",
-  "es": "Bangkok"
+  "ca": "Bangkok",
+  "es": "Bangkok",
+  "en": "Bangkok"
  },
  {
   "id": 1880251,
-  "en": "Singapore",
-  "es": "Singapur"
+  "ca": "Singapur",
+  "es": "Singapur",
+  "en": "Singapore"
  },
  {
   "id": 1816670,
-  "en": "Beijing",
-  "es": "Pekín"
+  "ca": "Pequín",
+  "es": "Pekín",
+  "en": "Beijing"
  },
  {
   "id": 1796236,
-  "en": "Shanghai",
-  "es": "Shanghai"
+  "ca": "Xangai",
+  "es": "Shanghai",
+  "en": "Shanghai"
  },
  {
   "id": 1850147,
-  "en": "Tokyo",
-  "es": "Tokio"
+  "ca": "Tòquio",
+  "es": "Tokio",
+  "en": "Tokyo"
  },
  {
   "id": 1835848,
-  "en": "Seoul",
-  "es": "Seúl"
+  "ca": "Seül",
+  "es": "Seúl",
+  "en": "Seoul"
  },
  {
   "id": 2147714,
-  "en": "Sydney",
-  "es": "Sídney"
+  "ca": "Sydney",
+  "es": "Sídney",
+  "en": "Sydney"
  },
  {
   "id": 2193733,
-  "en": "Auckland",
-  "es": "Auckland"
+  "ca": "Auckland",
+  "es": "Auckland",
+  "en": "Auckland"
  },
  {
   "id": 5128581,
-  "en": "New York",
-  "es": "Nueva York"
+  "ca": "Nova York",
+  "es": "Nueva York",
+  "en": "New York"
  },
  {
   "id": 5368361,
-  "en": "Los Angeles",
-  "es": "Los Ángeles"
+  "ca": "Los Angeles",
+  "es": "Los Ángeles",
+  "en": "Los Angeles"
  },
  {
   "id": 4887398,
-  "en": "Chicago",
-  "es": "Chicago"
+  "ca": "Chicago",
+  "es": "Chicago",
+  "en": "Chicago"
  },
  {
   "id": 4164138,
-  "en": "Miami",
-  "es": "Miami"
+  "ca": "Miami",
+  "es": "Miami",
+  "en": "Miami"
  },
  {
   "id": 6167865,
-  "en": "Toronto",
-  "es": "Toronto"
+  "ca": "Toronto",
+  "es": "Toronto",
+  "en": "Toronto"
  },
  {
   "id": 3530597,
-  "en": "Mexico City",
-  "es": "Ciudad de México"
+  "ca": "Ciutat de Mèxic",
+  "es": "Ciudad de México",
+  "en": "Mexico City"
  },
  {
   "id": 3688689,
-  "en": "Bogotá",
-  "es": "Bogotá"
+  "ca": "Bogotà",
+  "es": "Bogotá",
+  "en": "Bogotá"
  },
  {
   "id": 3936456,
-  "en": "Lima",
-  "es": "Lima"
+  "ca": "Lima",
+  "es": "Lima",
+  "en": "Lima"
  },
  {
   "id": 3871336,
-  "en": "Santiago",
-  "es": "Santiago de Chile"
+  "ca": "Santiago",
+  "es": "Santiago de Chile",
+  "en": "Santiago"
  },
  {
   "id": 3435910,
-  "en": "Buenos Aires",
-  "es": "Buenos Aires"
+  "ca": "Buenos Aires",
+  "es": "Buenos Aires",
+  "en": "Buenos Aires"
  },
  {
   "id": 3448439,
-  "en": "São Paulo",
-  "es": "São Paulo"
+  "ca": "São Paulo",
+  "es": "São Paulo",
+  "en": "São Paulo"
  },
  {
   "id": 2509954,
-  "en": "Valencia",
-  "es": "Valencia"
+  "ca": "València",
+  "es": "Valencia",
+  "en": "Valencia"
  },
  {
   "id": 2510911,
-  "en": "Seville",
-  "es": "Sevilla"
+  "ca": "Sevilla",
+  "es": "Sevilla",
+  "en": "Seville"
  }
 ]

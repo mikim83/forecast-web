@@ -1,0 +1,35 @@
+---
+import type { Lang } from '../lib/i18n';
+const L = {
+  ca: { btn: 'Instal·la com a aplicació', safari: 'A Safari: menú Fitxer → Afegeix al Dock.', ios: 'Toca Compartir i després «Afegir a la pantalla d’inici».' },
+  es: { btn: 'Instalar como aplicación', safari: 'En Safari: menú Archivo → Añadir al Dock.', ios: 'Toca Compartir y después «Añadir a pantalla de inicio».' },
+  en: { btn: 'Install as an app', safari: 'In Safari: File menu → Add to Dock.', ios: 'Tap Share, then “Add to Home Screen”.' },
+};
+const t = L[(Astro.props as { lang: Lang }).lang];
+---
+<p class="install" hidden data-safari={t.safari} data-ios={t.ios}>
+  <button type="button">{t.btn}</button> <span role="status"></span>
+</p>
+<script>
+  const box = document.querySelector<HTMLElement>('.install')!;
+  const win = window as any;
+  const ua = navigator.userAgent;
+  const installed = matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone;
+  // Safari no tiene API de instalación: el botón explica cómo hacerlo
+  const ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const safari = /Safari\//.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|Edg/.test(ua);
+  const help = ios ? box.dataset.ios : safari ? box.dataset.safari : '';
+  const show = () => { box.hidden = !!installed || !(help || win.installPrompt); };
+  addEventListener('installready', show);
+  addEventListener('appinstalled', () => { box.hidden = true; });
+  show();
+  box.querySelector('button')!.addEventListener('click', async () => {
+    const prompt = win.installPrompt;
+    if (!prompt) { box.querySelector('span')!.textContent = help ?? ''; return; }
+    win.installPrompt = null;
+    await prompt.prompt();
+    await prompt.userChoice;
+    show();
+  });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+</script>

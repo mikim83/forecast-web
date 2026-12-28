@@ -1,10 +1,28 @@
-export type Lang = 'es' | 'en';
-export const LANGS: Lang[] = ['es', 'en'];
-export const KIND: Record<Lang, string> = { es: 'tiempo', en: 'weather' };
+export type Lang = 'ca' | 'es' | 'en';
+export const LANGS: Lang[] = ['ca', 'es', 'en'];
+export const KIND: Record<Lang, string> = { ca: 'temps', es: 'tiempo', en: 'weather' };
+export const NAME: Record<Lang, string> = { ca: 'Català', es: 'Castellano', en: 'English' };
+export const OG_LOCALE: Record<Lang, string> = { ca: 'ca_ES', es: 'es_ES', en: 'en_GB' };
+export const isLang = (v: unknown): v is Lang => LANGS.includes(v as Lang);
 
 export const T = {
+  ca: {
+    locale: 'ca-ES', brand: 'Calima', search: 'Cerca una ciutat', locate: 'Fes servir la meva ubicació',
+    locating: 'Localitzant…', locateFail: 'No s’ha pogut obtenir la teva ubicació.', noResults: 'Sense resultats', searchFail: 'La cerca ha fallat.',
+    now: 'Ara', feels: 'Sensació', humidity: 'Humitat', wind: 'Vent', gusts: 'Ratxes', pressure: 'Pressió',
+    uv: 'UV màx.', sunrise: 'Sortida del sol', sunset: 'Posta de sol', hours: 'Pròximes 48 hores', week: '7 dies',
+    rain: 'Pluja', prob: 'prob.', today: 'Avui', elevation: 'Altitud', yourLocation: 'La teva ubicació',
+    near: 'Segons la teva connexió, ets a prop de', permalink: 'Pàgina fixa d’aquesta ciutat',
+    choose: 'No sabem on ets. Cerca una ciutat o fes servir la teva ubicació.',
+    notFound: 'No hem trobat aquest lloc.', unavailable: 'La previsió no està disponible ara mateix. Torna-ho a provar d’aquí a uns minuts.',
+    source: 'Dades', localTime: 'Hora local',
+    title: (c: string) => `El temps a ${c}: avui, per hores i 7 dies`,
+    h1: (c: string) => `El temps a ${c}`,
+    homeTitle: 'Calima — Previsió del temps de qualsevol ciutat',
+    homeDesc: 'Previsió per hores i a 7 dies per a qualsevol població del món: temperatura, pluja, vent i pressió. Sense anuncis.',
+  },
   es: {
-    locale: 'es-ES', brand: 'Isobara', search: 'Busca una ciudad', locate: 'Usar mi ubicación',
+    locale: 'es-ES', brand: 'Calima', search: 'Busca una ciudad', locate: 'Usar mi ubicación',
     locating: 'Localizando…', locateFail: 'No se ha podido obtener tu ubicación.', noResults: 'Sin resultados', searchFail: 'La búsqueda ha fallado.',
     now: 'Ahora', feels: 'Sensación', humidity: 'Humedad', wind: 'Viento', gusts: 'Rachas', pressure: 'Presión',
     uv: 'UV máx.', sunrise: 'Amanece', sunset: 'Anochece', hours: 'Próximas 48 horas', week: '7 días',
@@ -12,14 +30,14 @@ export const T = {
     near: 'Según tu conexión, estás cerca de', permalink: 'Página fija de esta ciudad',
     choose: 'No sabemos dónde estás. Busca una ciudad o usa tu ubicación.',
     notFound: 'No encontramos ese lugar.', unavailable: 'La previsión no está disponible ahora mismo. Prueba en unos minutos.',
-    source: 'Datos', localTime: 'Hora local', other: 'English',
+    source: 'Datos', localTime: 'Hora local',
     title: (c: string) => `El tiempo en ${c}: hoy, por horas y 7 días`,
     h1: (c: string) => `El tiempo en ${c}`,
-    homeTitle: 'Isobara — Previsión del tiempo de cualquier ciudad',
+    homeTitle: 'Calima — Previsión del tiempo de cualquier ciudad',
     homeDesc: 'Previsión por horas y a 7 días para cualquier población del mundo: temperatura, lluvia, viento y presión. Sin anuncios.',
   },
   en: {
-    locale: 'en-GB', brand: 'Isobara', search: 'Search a city', locate: 'Use my location',
+    locale: 'en-GB', brand: 'Calima', search: 'Search a city', locate: 'Use my location',
     locating: 'Locating…', locateFail: 'Could not get your location.', noResults: 'No results', searchFail: 'Search failed.',
     now: 'Now', feels: 'Feels like', humidity: 'Humidity', wind: 'Wind', gusts: 'Gusts', pressure: 'Pressure',
     uv: 'Max UV', sunrise: 'Sunrise', sunset: 'Sunset', hours: 'Next 48 hours', week: '7 days',
@@ -27,31 +45,31 @@ export const T = {
     near: 'Your connection puts you near', permalink: 'Permanent page for this city',
     choose: 'We don’t know where you are. Search a city or use your location.',
     notFound: 'We could not find that place.', unavailable: 'The forecast is unavailable right now. Try again in a few minutes.',
-    source: 'Data', localTime: 'Local time', other: 'Español',
+    source: 'Data', localTime: 'Local time',
     title: (c: string) => `${c} weather: today, hourly and 7-day forecast`,
     h1: (c: string) => `${c} weather`,
-    homeTitle: 'Isobara — Weather forecast for any city',
+    homeTitle: 'Calima — Weather forecast for any city',
     homeDesc: 'Hourly and 7-day forecast for any town in the world: temperature, rain, wind and pressure. No ads.',
   },
 };
 
-const WMO: [number[], string, string, string][] = [
-  [[0], 'clear', 'Despejado', 'Clear'],
-  [[1], 'clear', 'Casi despejado', 'Mainly clear'],
-  [[2], 'partly', 'Intervalos nubosos', 'Partly cloudy'],
-  [[3], 'cloud', 'Cubierto', 'Overcast'],
-  [[45, 48], 'fog', 'Niebla', 'Fog'],
-  [[51, 53, 55, 56, 57], 'drizzle', 'Llovizna', 'Drizzle'],
-  [[61, 63, 66, 80, 81], 'rain', 'Lluvia', 'Rain'],
-  [[65, 67, 82], 'rain', 'Lluvia fuerte', 'Heavy rain'],
-  [[71, 73, 75, 77, 85, 86], 'snow', 'Nieve', 'Snow'],
-  [[95, 96, 99], 'storm', 'Tormenta', 'Thunderstorm'],
+const WMO: [number[], string, string, string, string][] = [
+  [[0], 'clear', 'Serè', 'Despejado', 'Clear'],
+  [[1], 'clear', 'Quasi serè', 'Casi despejado', 'Mainly clear'],
+  [[2], 'partly', 'Intervals de núvols', 'Intervalos nubosos', 'Partly cloudy'],
+  [[3], 'cloud', 'Cobert', 'Cubierto', 'Overcast'],
+  [[45, 48], 'fog', 'Boira', 'Niebla', 'Fog'],
+  [[51, 53, 55, 56, 57], 'drizzle', 'Plugim', 'Llovizna', 'Drizzle'],
+  [[61, 63, 66, 80, 81], 'rain', 'Pluja', 'Lluvia', 'Rain'],
+  [[65, 67, 82], 'rain', 'Pluja forta', 'Lluvia fuerte', 'Heavy rain'],
+  [[71, 73, 75, 77, 85, 86], 'snow', 'Neu', 'Nieve', 'Snow'],
+  [[95, 96, 99], 'storm', 'Tempesta', 'Tormenta', 'Thunderstorm'],
 ];
 export function sky(code: number, lang: Lang) {
   const row = WMO.find((r) => r[0].includes(code)) ?? WMO[3];
-  return { icon: row[1], label: lang === 'es' ? row[2] : row[3] };
+  return { icon: row[1], label: { ca: row[2], es: row[3], en: row[4] }[lang] };
 }
-const COMPASS = { es: ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'], en: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] };
+const COMPASS = { ca: ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'], es: ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'], en: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] };
 export const compass = (deg: number, lang: Lang) => COMPASS[lang][Math.round(deg / 45) % 8];
 
 /** Las fechas de Open-Meteo ya vienen en hora local del lugar: se formatean sin convertir. */
@@ -61,4 +79,10 @@ export function fmt(local: string, lang: Lang, opts: Intl.DateTimeFormatOptions)
 }
 export const num = (v: number, lang: Lang, d = 0) =>
   new Intl.NumberFormat(T[lang].locale, { maximumFractionDigits: d, minimumFractionDigits: d }).format(v);
-export const langFrom = (header: string | null): Lang => (/^\s*(es|ca|gl|eu)\b/i.test(header ?? '') ? 'es' : 'en');
+/** Idioma principal del navegador: catalán, castellano o inglés; cualquier otro, inglés. */
+export function langFrom(header: string | null): Lang {
+  const preferred = (header ?? '').split(',')
+    .map((part, i) => { const [tag, q] = part.trim().split(';q='); return { tag: tag.split('-')[0].toLowerCase(), q: q ? Number(q) : 1, i }; })
+    .sort((a, b) => b.q - a.q || a.i - b.i)[0]?.tag;
+  return isLang(preferred) ? preferred : 'en';
+}
