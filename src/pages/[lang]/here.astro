@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import View from '../../views/Forecast.astro';
-import { T, type Lang } from '../../lib/i18n';
+import { T, LANGS, type Lang } from '../../lib/i18n';
 import { forecast, type Forecast } from '../../lib/weather';
 
 const lang = Astro.params.lang as Lang;
@@ -15,6 +15,6 @@ let data: Forecast | null = null;
 try { data = await forecast(lat, lon); } catch { Astro.response.status = 503; }
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 ---
-<Base lang={lang} title={`${name} | ${t.brand}`} description={t.homeDesc} alternates={{ es: `/es/here${Astro.url.search}`, en: `/en/here${Astro.url.search}` }} noindex>
+<Base lang={lang} title={`${name} | ${t.brand}`} description={t.homeDesc} alternates={Object.fromEntries(LANGS.map((l) => [l, `/${l}/here${Astro.url.search}`]))} noindex>
   {data ? <View place={{ name, latitude: lat, longitude: lon }} data={data} lang={lang} heading={name} /> : <h1 class="message">{t.unavailable}</h1>}
 </Base>

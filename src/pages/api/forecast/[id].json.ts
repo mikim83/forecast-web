@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { isLang } from '../../../lib/i18n';
 import { placeById, forecast } from '../../../lib/weather';
 
 export const GET: APIRoute = async ({ params, url }) => {
@@ -6,7 +7,8 @@ export const GET: APIRoute = async ({ params, url }) => {
   const fail = (status: number, error: string) => new Response(JSON.stringify({ error }), { status, headers });
   if (!/^\d{1,10}$/.test(params.id ?? '')) return fail(400, 'invalid id');
   try {
-    const lang = url.searchParams.get('lang') === 'es' ? 'es' : 'en';
+    const q = url.searchParams.get('lang');
+    const lang = isLang(q) ? q : 'en';
     const p = await placeById(Number(params.id), lang);
     if (!p) return fail(404, 'unknown place');
     const f = await forecast(p.latitude, p.longitude);

@@ -1,4 +1,4 @@
-# forecast-web (Isobara)
+# forecast-web (Calima)
 
 Previsión del tiempo para cualquier población del mundo — https://forecast.dob-world.com
 
@@ -12,12 +12,16 @@ El contenedor escucha en `172.17.0.1:8430`. Delante va nginx con un `server` par
 
 ## URLs
 
-- `/` — previsión según la ubicación del visitante (`?lang=es|en`)
-- `/es/tiempo/{ciudad}-{idGeoNames}` y `/en/weather/{city}-{id}` (añadir `.md` para Markdown)
+- `/` — previsión según la ubicación del visitante (`?lang=ca|es|en`; sin él, el idioma principal del navegador, e inglés si no es ninguno de los tres)
+- `/ca/temps/{ciutat}-{idGeoNames}`, `/es/tiempo/{ciudad}-{id}` y `/en/weather/{city}-{id}` (añadir `.md` para Markdown)
 - `/?lat=38.72&lon=-9.14` o `/?coords=38.72,-9.14`
 - `/?zip=28013` o `/?zip=10001&country=US` (con `&format=json|md` devuelve solo datos)
 - `/api/forecast/{id}.json`
 - `/og/{lang}/{id}.png` — miniatura para compartir
+
+## Aplicación instalable
+
+`public/manifest.webmanifest` + `public/sw.js` (solo aviso sin conexión, no guarda previsiones). Los iconos salen de `favicon.svg` con `scripts/icons.mjs`, que se ejecuta con las dependencias del contenedor.
 
 ## Mantenimiento
 

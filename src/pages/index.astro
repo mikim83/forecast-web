@@ -1,13 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import View from '../views/Forecast.astro';
-import { T, langFrom, type Lang } from '../lib/i18n';
+import { T, LANGS, isLang, langFrom, type Lang } from '../lib/i18n';
 import { visitorPlace, forecast, placePath, type Place, type Forecast } from '../lib/weather';
 import { placeFromQuery } from '../lib/query';
 import { markdown } from '../lib/text';
 
 const q = Astro.url.searchParams.get('lang');
-const lang: Lang = q === 'es' || q === 'en' ? q : langFrom(Astro.request.headers.get('accept-language'));
+const lang: Lang = isLang(q) ? q : langFrom(Astro.request.headers.get('accept-language'));
 const t = T[lang];
 let place: Place | null = null;
 let data: Forecast | null = null;
@@ -32,9 +32,9 @@ if (asked && (format === 'json' || format === 'md')) {
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 Astro.response.headers.set('Vary', 'Accept-Language');
 const withLang = (l: Lang) => { const s = new URLSearchParams(Astro.url.search); s.set('lang', l); return `/?${s}`; };
-const jsonld = { '@context': 'https://schema.org', '@type': 'WebSite', name: t.brand, url: Astro.site!.href, description: t.homeDesc, inLanguage: ['es', 'en'] };
+const jsonld = { '@context': 'https://schema.org', '@type': 'WebSite', name: t.brand, url: Astro.site!.href, description: t.homeDesc, inLanguage: LANGS };
 ---
-<Base lang={lang} title={asked && place ? `${t.title(place.name)} | ${t.brand}` : t.homeTitle} description={t.homeDesc} path={!asked ? '/' : place?.id ? placePath(place, lang) : undefined} alternates={{ es: withLang('es'), en: withLang('en') }} jsonld={jsonld} image={asked && data ? place?.id : undefined} noindex={asked}>
+<Base lang={lang} title={asked && place ? `${t.title(place.name)} | ${t.brand}` : t.homeTitle} description={t.homeDesc} path={!asked ? '/' : place?.id ? placePath(place, lang) : undefined} alternates={Object.fromEntries(LANGS.map((l) => [l, withLang(l)]))} jsonld={jsonld} image={asked && data ? place?.id : undefined} noindex={asked}>
   {place && data ? (
     <p class="note">{!asked && <>{t.near} {place.name || t.yourLocation}. </>}{place.id && <a href={placePath(place, lang)}>{t.permalink}</a>}</p>
     <View place={{ ...place, name: place.name || t.yourLocation }} data={data} lang={lang} heading={place.name || t.yourLocation} />

@@ -47,12 +47,12 @@ export function cityCard(p: Place, f: Forecast, lang: Lang) {
     + text(60, 368, 34, sky(c.weather_code, lang).label)
     + days
     + `<rect x="900" y="548" width="262" height="48" fill="#f7f9f6"/>`
-    + text(1140, 582, 30, 'ISOBARA', 'font-weight="700" letter-spacing="5" text-anchor="end"'));
+    + text(1140, 582, 30, 'CALIMA', 'font-weight="700" letter-spacing="5" text-anchor="end"'));
 }
 
 export function defaultCard(lang: Lang) {
   const wave = Array.from({ length: 48 }, (_, i) => Math.sin(i / 5) * 4 + Math.sin(i / 2.3));
   return page(terrain(wave, 360, 120)
-    + text(60, 160, 100, 'ISOBARA', 'font-weight="700" letter-spacing="14"')
-    + text(62, 230, 36, lang === 'es' ? 'El tiempo de cualquier ciudad del mundo' : 'The weather in any town on Earth'));
+    + text(60, 160, 100, 'CALIMA', 'font-weight="700" letter-spacing="14"')
+    + text(62, 230, 36, { ca: 'El temps de qualsevol ciutat del món', es: 'El tiempo de cualquier ciudad del mundo', en: 'The weather in any town on Earth' }[lang]));
 }
