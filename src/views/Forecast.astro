@@ -59,7 +59,10 @@ const shareUrl = place.id ? new URL(placePath(place, lang), Astro.site).href : u
         <span class="min">{num(d.temperature_2m_min[i], lang)}°</span>
         <span class="range" aria-hidden="true"><i style={`left:${((d.temperature_2m_min[i] - weekMin) / span) * 100}%;right:${100 - ((d.temperature_2m_max[i] - weekMin) / span) * 100}%`}></i></span>
         <span class="max">{num(d.temperature_2m_max[i], lang)}°</span>
-        <span class={d.precipitation_sum[i] > 0 ? 'wet' : 'wet dry'}>{d.precipitation_sum[i] > 0 ? `${num(d.precipitation_sum[i], lang, 1)} mm` : '—'}</span>
+        <span class={d.precipitation_sum[i] > 0 ? 'wet' : 'wet dry'}>
+          {d.precipitation_sum[i] > 0 ? `${num(d.precipitation_sum[i], lang, 1)} mm` : '—'}
+          {d.precipitation_probability_max[i] != null && <small title={`${t.rain}: ${d.precipitation_probability_max[i]} % ${t.prob}`}>{d.precipitation_probability_max[i]} %</small>}
+        </span>
         <span class="blow">{compass(d.wind_direction_10m_dominant[i], lang)} {num(d.wind_speed_10m_max[i], lang)} km/h</span>
       </li>
     ))}

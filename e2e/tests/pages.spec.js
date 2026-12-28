@@ -124,3 +124,17 @@ test('en iPhone, instalar explica cómo hacerlo', async ({ page }, info) => {
   await page.locator('.install button').click();
   await expect(page.locator('.install span')).toContainText('Añadir a pantalla de inicio');
 });
+
+test('el perfil rotula las 48 horas y marca la columna elegida', async ({ page }) => {
+  await open(page, BCN);
+  await page.locator('.profile').scrollIntoViewIfNeeded();
+  await expect(page.locator('.profile .hour')).toHaveCount(48);
+  await expect(page.locator('.profile .prob')).toHaveCount(48);
+  await expect(page.locator('ol.week small')).toHaveCount(7);
+  await expect(page.locator('.profile .skyicon')).toHaveCount(48);
+  await expect(page.locator('.profile .legend li').first()).toBeVisible();
+  await expect(page.locator('astro-island[ssr]:has(.profile)')).toHaveCount(0);
+  await page.locator('.profile [role=slider]').press('ArrowRight');
+  await expect(page.locator('.profile .column')).toHaveAttribute('x', '32');
+  await expect(page.locator('.profile .hour.on')).toHaveCount(1);
+});

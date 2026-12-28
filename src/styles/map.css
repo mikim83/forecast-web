@@ -44,7 +44,7 @@ dd { font-weight: 700; }
 .scroll { overflow-x: auto; flex: 1; min-width: 0; }
 .profile svg { display: block; touch-action: pan-x pan-y; }
 .profile text { font-family: 'JetBrains Mono', ui-monospace, monospace; fill: var(--soft); font-size: 11px; }
-.profile .temp { fill: var(--ink); font-weight: 700; font-size: 13px; text-anchor: middle; }
+.profile .temp { fill: var(--ink); font-weight: 700; font-size: 12px; text-anchor: middle; }
 .profile .hour, .profile .mm { text-anchor: middle; }
 .profile .dayname { fill: var(--ink); text-transform: uppercase; }
 .grid { stroke: var(--grid); }
@@ -55,7 +55,9 @@ dd { font-weight: 700; }
 .drop { fill: var(--wet); }
 .arrow { fill: none; stroke: var(--ink); stroke-width: 1.4; }
 .daybreak { stroke: var(--ink); stroke-dasharray: 2 4; }
-.cursor { stroke: var(--ink); stroke-width: 1; }
+.column { fill: var(--ink); fill-opacity: .1; stroke: var(--ink); stroke-width: 1; }
+.hourline { stroke: var(--ink); stroke-opacity: .14; }
+.profile .hour.on { fill: var(--ink); font-weight: 700; }
 .marker { fill: var(--card); stroke: var(--hot); stroke-width: 2.5; }
 .week { list-style: none; font-size: .85rem; }
 .week li { display: grid; grid-template-columns: 4.6em 24px 2.6em minmax(50px, 1fr) 2.6em 5.4em 7.2em; gap: 8px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--grid); }
@@ -63,6 +65,15 @@ dd { font-weight: 700; }
 .week .max { font-weight: 700; }
 .week .wet, .week .blow { text-align: right; }
 .week .dry { color: var(--soft); }
+.week .wet small { display: block; font-size: .85em; white-space: nowrap; }
+.profile .prob { fill: var(--wet); text-anchor: middle; font-size: 10px; }
+.profile .prob.none { fill: var(--soft); opacity: .6; }
+.profile .axis text.wet { fill: var(--wet); }
+.profile .axis text.unit { font-size: 9px; }
+.skyicon { color: var(--ink); }
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: .8rem; color: var(--soft); }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.profile .legend svg { display: inline-block; }
 @media (min-width: 600px) { .now dl { grid-template-columns: repeat(4, 1fr); } }
 .range { position: relative; height: 8px; background: var(--paper); border: 1px solid var(--grid); }
 .range i { position: absolute; top: -1px; bottom: -1px; background: var(--hot); min-width: 4px; }
