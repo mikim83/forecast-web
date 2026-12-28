@@ -1,0 +1,61 @@
+---
+import '../styles/fonts.css';
+import '../styles/map.css';
+import font400 from '@fontsource/space-grotesk/files/space-grotesk-latin-400-normal.woff2?url';
+import font700 from '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2?url';
+import Search from '../components/Search';
+import { T, type Lang } from '../lib/i18n';
+
+interface Props { lang: Lang; title: string; description: string; path?: string; alternates?: Partial<Record<Lang, string>>; markdown?: string; jsonld?: object; noindex?: boolean; image?: number; json?: string; }
+const { lang, title, description, path, alternates, markdown, jsonld, noindex, image, json } = Astro.props;
+const t = T[lang];
+const abs = (p: string) => new URL(p, Astro.site).href;
+// ?v= cambia cada hora para que las apps de mensajería no reutilicen una miniatura vieja
+const card = abs(`/og/${lang}/${image ?? 'default'}.png?v=${new Date().toISOString().slice(0, 13).replace(/\D/g, '')}`);
+const other: Lang = lang === 'es' ? 'en' : 'es';
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <link rel="preload" href={font400} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={font700} as="font" type="font/woff2" crossorigin />
+  <meta name="description" content={description} />
+  {noindex && <meta name="robots" content="noindex,follow" />}
+  {path && <link rel="canonical" href={abs(path)} />}
+  {Object.entries(alternates ?? {}).map(([l, p]) => <link rel="alternate" hreflang={l} href={abs(p)} />)}
+  {alternates?.en && <link rel="alternate" hreflang="x-default" href={abs(alternates.en)} />}
+  {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
+  {json && <link rel="alternate" type="application/json" href={json} />}
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  {path && <meta property="og:url" content={abs(path)} />}
+  <meta property="og:site_name" content={t.brand} />
+  <meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'en_GB'} />
+  <meta property="og:image" content={card} />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={title} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#1e2d24" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  {jsonld && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonld).replace(/</g, '\\u003c')} />}
+</head>
+<body>
+  <div class="sheet">
+    <header class="masthead">
+      <a class="brand" href={`/?lang=${lang}`}>{t.brand}</a>
+      <Search client:idle lang={lang} />
+      <a class="lang" href={alternates?.[other] ?? `/?lang=${other}`} hreflang={other}>{t.other}</a>
+    </header>
+    <main><slot /></main>
+    <footer>
+      {t.source}: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0) · GeoNames
+    </footer>
+  </div>
+</body>
+</html>
