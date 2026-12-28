@@ -4,12 +4,19 @@ import '../styles/map.css';
 import font400 from '@fontsource/space-grotesk/files/space-grotesk-latin-400-normal.woff2?url';
 import font700 from '@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2?url';
 import Search from '../components/Search';
+import Favorites from '../components/Favorites';
 import Install from '../components/Install.astro';
+import { MODEL_NAMES } from '../lib/models';
 import { T, LANGS, NAME, OG_LOCALE, type Lang } from '../lib/i18n';
 
-interface Props { lang: Lang; title: string; description: string; path?: string; alternates?: Partial<Record<Lang, string>>; markdown?: string; jsonld?: object; noindex?: boolean; image?: number; json?: string; }
-const { lang, title, description, path, alternates, markdown, jsonld, noindex, image, json } = Astro.props;
+interface Props { lang: Lang; title: string; description: string; path?: string; alternates?: Partial<Record<Lang, string>>; markdown?: string; jsonld?: object; noindex?: boolean; image?: number; json?: string; data?: { fetched_at: string; timezone: string; model?: string } | null; country?: string; xdefault?: string; }
+const { lang, title, description, path, alternates, markdown, jsonld, noindex, image, json, data, country, xdefault = alternates?.en } = Astro.props;
 const t = T[lang];
+const modelText = data?.model && country
+  ? t.verified(MODEL_NAMES[data.model] ?? data.model, new Intl.DisplayNames(t.locale, { type: 'region' }).of(country) ?? country)
+  : t.model;
+// Hora de la descarga, en la zona horaria del lugar consultado
+const updated = data && new Intl.DateTimeFormat(t.locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: data.timezone }).format(new Date(data.fetched_at));
 const abs = (p: string) => new URL(p, Astro.site).href;
 // ?v= cambia cada hora para que las apps de mensajería no reutilicen una miniatura vieja
 const card = abs(`/og/${lang}/${image ?? 'default'}.png?v=${new Date().toISOString().slice(0, 13).replace(/\D/g, '')}`);
@@ -27,7 +34,7 @@ const others = LANGS.filter((l) => l !== lang);
   {noindex && <meta name="robots" content="noindex,follow" />}
   {path && <link rel="canonical" href={abs(path)} />}
   {Object.entries(alternates ?? {}).map(([l, p]) => <link rel="alternate" hreflang={l} href={abs(p)} />)}
-  {alternates?.en && <link rel="alternate" hreflang="x-default" href={abs(alternates.en)} />}
+  {xdefault && <link rel="alternate" hreflang="x-default" href={abs(xdefault)} />}
   {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
   {json && <link rel="alternate" type="application/json" href={json} />}
   <meta property="og:type" content="website" />
@@ -59,9 +66,11 @@ const others = LANGS.filter((l) => l !== lang);
         {others.map((l) => <a href={alternates?.[l] ?? `/?lang=${l}`} hreflang={l} lang={l} title={NAME[l]}>{l.toUpperCase()}</a>)}
       </nav>
     </header>
+    <Favorites client:load lang={lang} />
     <main><slot /></main>
     <footer>
       <Install lang={lang} />
+      {data && <p>{modelText}.<br />{t.updated}: <time datetime={data.fetched_at}>{updated}</time> ({t.localTime.toLowerCase()})</p>}
       {t.source}: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0) · GeoNames
     </footer>
   </div>

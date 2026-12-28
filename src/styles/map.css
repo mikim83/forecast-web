@@ -79,3 +79,10 @@ footer { margin-top: 40px; padding: 14px 0 24px; border-top: 1px solid var(--ink
 .readout strong, .profile .temp, .week .max { font-family: 'Space Grotesk', system-ui, sans-serif; }
 .install { margin-bottom: 12px; }
 .install[hidden] { display: none; }
+.title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.star { display: inline-flex; padding: 8px; background: none; border: 0; cursor: pointer; color: var(--soft); }
+.star[aria-pressed='true'] { color: var(--hot); }
+.star-note { font-size: .8rem; color: var(--soft); }
+.favs { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 2px; }
+.favs a { flex: none; padding: 6px 12px; border: 1px solid var(--grid); border-radius: 2px; text-decoration: none; font-size: .9rem; background: var(--paper); }
+.favs a:hover { border-color: var(--ink); }

@@ -1,0 +1,54 @@
+{
+ "from": "2026-09-29",
+ "to": "2026-12-27",
+ "countries": {
+  "PT": {
+   "model": "metno_seamless",
+   "improvement": 9
+  },
+  "NL": {
+   "model": "icon_seamless",
+   "improvement": 4
+  },
+  "DK": {
+   "model": "icon_seamless",
+   "improvement": 9
+  },
+  "SE": {
+   "model": "ecmwf_ifs025",
+   "improvement": 8
+  },
+  "US": {
+   "model": "icon_seamless",
+   "improvement": 13
+  },
+  "CA": {
+   "model": "icon_seamless",
+   "improvement": 20
+  },
+  "CL": {
+   "model": "icon_seamless",
+   "improvement": 10
+  },
+  "KR": {
+   "model": "ecmwf_ifs025",
+   "improvement": 17
+  },
+  "TH": {
+   "model": "icon_seamless",
+   "improvement": 6
+  },
+  "AE": {
+   "model": "icon_seamless",
+   "improvement": 11
+  },
+  "ZA": {
+   "model": "cma_grapes_global",
+   "improvement": 15
+  },
+  "KE": {
+   "model": "icon_seamless",
+   "improvement": 24
+  }
+ }
+}

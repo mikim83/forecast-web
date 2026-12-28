@@ -8,13 +8,15 @@ const lang = Astro.params.lang as Lang;
 if (!T[lang]) return new Response('Not found', { status: 404 });
 const t = T[lang];
 const s = Astro.url.searchParams;
-const lat = Number(s.get('lat') ?? NaN), lon = Number(s.get('lon') ?? NaN);
+// Number('') es 0: un parámetro vacío no debe acabar en el punto 0,0
+const lat = Number(s.get('lat') || NaN), lon = Number(s.get('lon') || NaN);
+const cc = /^[A-Za-z]{2}$/.test(s.get('cc') ?? '') ? s.get('cc')!.toUpperCase() : undefined;
 if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) return Astro.redirect('/');
-const name = (s.get('n') ?? '').slice(0, 60) || t.yourLocation;
+const name = (s.get('n') ?? '').trim().slice(0, 60) || t.yourLocation;
 let data: Forecast | null = null;
-try { data = await forecast(lat, lon); } catch { Astro.response.status = 503; }
+try { data = await forecast(lat, lon, cc); } catch { Astro.response.status = 503; }
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 ---
-<Base lang={lang} title={`${name} | ${t.brand}`} description={t.homeDesc} alternates={Object.fromEntries(LANGS.map((l) => [l, `/${l}/here${Astro.url.search}`]))} noindex>
+<Base lang={lang} title={`${name} | ${t.brand}`} description={t.homeDesc} alternates={Object.fromEntries(LANGS.map((l) => [l, `/${l}/here${Astro.url.search}`]))} noindex data={data} country={cc}>
   {data ? <View place={{ name, latitude: lat, longitude: lon }} data={data} lang={lang} heading={name} /> : <h1 class="message">{t.unavailable}</h1>}
 </Base>

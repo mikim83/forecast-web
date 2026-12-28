@@ -3,3 +3,6 @@ dist
 .astro
 *.log
 .env*
+test-results
+playwright-report
+e2e/package-lock.json

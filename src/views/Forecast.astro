@@ -2,6 +2,7 @@
 import Profile from '../components/Profile';
 import Icon from '../components/Icon';
 import Share from '../components/Share';
+import Star from '../components/Star';
 import { T, sky, compass, num, fmt, type Lang } from '../lib/i18n';
 import { region, placePath, type Place, type Forecast } from '../lib/weather';
 import { summary } from '../lib/text';
@@ -20,8 +21,11 @@ const shareUrl = place.id ? new URL(placePath(place, lang), Astro.site).href : u
 ---
 <section class="hero">
   <p class="coords">{dms(place.latitude, 'N', 'S')} · {dms(place.longitude, 'E', lang === 'en' ? 'W' : 'O')} · {t.elevation} {num(data.elevation, lang)} m</p>
-  <h1>{heading}</h1>
-  <p class="region">{region(place)} — {t.localTime}: <time datetime={c.time}>{fmt(c.time, lang, { weekday: 'long', hour: '2-digit', minute: '2-digit' })}</time></p>
+  <div class="title">
+    <h1>{heading}</h1>
+    <Star client:load lang={lang} place={{ id: place.id, lat: place.latitude, lon: place.longitude, name: place.name }} />
+  </div>
+  <p class="region">{region(place) && `${region(place)} — `}{t.localTime}: <time datetime={c.time}>{fmt(c.time, lang, { weekday: 'long', hour: '2-digit', minute: '2-digit' })}</time></p>
   <div class="now">
     <p class="big">{num(c.temperature_2m, lang)}<span>°C</span></p>
     <p class="sky"><Icon name={!c.is_day && now.icon === 'clear' ? 'night' : now.icon} size={44} /> {now.label}</p>

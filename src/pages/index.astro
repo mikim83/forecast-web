@@ -11,12 +11,13 @@ const lang: Lang = isLang(q) ? q : langFrom(Astro.request.headers.get('accept-la
 const t = T[lang];
 let place: Place | null = null;
 let data: Forecast | null = null;
-let asked = false, failed = false;
+// Antes de pedir nada: si la petición falla, format=json|md sigue respondiendo en su formato
+const asked = ['coords', 'lat', 'lon', 'zip', 'cp', 'postcode'].some((k) => Astro.url.searchParams.has(k));
+let failed = false;
 try {
   const direct = await placeFromQuery(Astro.url.searchParams, lang, Astro.request.headers.get('cf-ipcountry'));
-  asked = direct !== undefined;
   place = asked ? direct! : await visitorPlace(Astro.request.headers, lang);
-  if (place) data = await forecast(place.latitude, place.longitude);
+  if (place) data = await forecast(place.latitude, place.longitude, place.country_code);
 } catch { failed = true; }
 if (failed) Astro.response.status = 503;
 else if (asked && !place) Astro.response.status = 404;
@@ -31,10 +32,12 @@ if (asked && (format === 'json' || format === 'md')) {
 // La portada depende de quién la pide: nunca se cachea en la CDN
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 Astro.response.headers.set('Vary', 'Accept-Language');
-const withLang = (l: Lang) => { const s = new URLSearchParams(Astro.url.search); s.set('lang', l); return `/?${s}`; };
+// La portada sin consulta enlaza versiones limpias (sin parámetros de seguimiento)
+const withLang = (l: Lang) => { const s = new URLSearchParams(asked ? Astro.url.search : ''); s.set('lang', l); return `/?${s}`; };
+const home = isLang(q) ? `/?lang=${q}` : '/';
 const jsonld = { '@context': 'https://schema.org', '@type': 'WebSite', name: t.brand, url: Astro.site!.href, description: t.homeDesc, inLanguage: LANGS };
 ---
-<Base lang={lang} title={asked && place ? `${t.title(place.name)} | ${t.brand}` : t.homeTitle} description={t.homeDesc} path={!asked ? '/' : place?.id ? placePath(place, lang) : undefined} alternates={Object.fromEntries(LANGS.map((l) => [l, withLang(l)]))} jsonld={jsonld} image={asked && data ? place?.id : undefined} noindex={asked}>
+<Base lang={lang} title={asked && place ? `${t.title(place.name)} | ${t.brand}` : t.homeTitle} description={t.homeDesc} path={!asked ? home : place?.id ? placePath(place, lang) : undefined} alternates={Object.fromEntries(LANGS.map((l) => [l, withLang(l)]))} xdefault={asked ? undefined : '/'} data={data} country={place?.country_code} jsonld={jsonld} image={asked && data ? place?.id : undefined} noindex={asked}>
   {place && data ? (
     <p class="note">{!asked && <>{t.near} {place.name || t.yourLocation}. </>}{place.id && <a href={placePath(place, lang)}>{t.permalink}</a>}</p>
     <View place={{ ...place, name: place.name || t.yourLocation }} data={data} lang={lang} heading={place.name || t.yourLocation} />
