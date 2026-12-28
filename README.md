@@ -23,7 +23,19 @@ El contenedor escucha en `172.17.0.1:8430`. Delante va nginx con un `server` par
 
 `public/manifest.webmanifest` + `public/sw.js` (solo aviso sin conexión, no guarda previsiones). Los iconos salen de `favicon.svg` con `scripts/icons.mjs`, que se ejecuta con las dependencias del contenedor.
 
+## Pruebas
+
+    e2e/run.sh                          # todo, contra el contenedor
+    e2e/run.sh --project=iphone         # un solo dispositivo (iphone, android, escritorio, safari-mac)
+    e2e/run.sh --project=servidor       # códigos HTTP y SEO
+    e2e/run.sh --project=rendimiento    # perfil de carga y presupuestos (KB, LCP, CLS, bloqueo)
+    PROD=1 e2e/run.sh --workers=1       # contra la web pública
+
+Usa la imagen oficial de Playwright (Docker), así que no instala nada en el servidor. Con `PROD=1` hace falta `~/.config/forecast/waf.env` (`WAF_TRUSTED=…`, fuera del repo) con la cabecera de la regla WAF de Cloudflare. Los presupuestos están en `e2e/tests/perf.spec.js`.
+
 ## Mantenimiento
+
+`python3 scripts/verify_models.py` compara los modelos con las mediciones de aeropuertos (METAR) de los últimos 90 días y reescribe `src/data/models.json`: el modelo propio de cada país, usado para temperatura y viento en las primeras 48 h. Es manual; después hay que reconstruir el contenedor.
 
 `python3 scripts/cities.py` regenera las ciudades del sitemap.
 

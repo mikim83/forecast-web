@@ -14,7 +14,7 @@ export async function placeFromQuery(s: URLSearchParams, lang: Lang, visitorCoun
     if (!m) return null;
     const latitude = Number(m[1]), longitude = Number(m[2]);
     if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null;
-    const name = (s.get('n') ?? '').slice(0, 60) || `${latitude.toFixed(2)}, ${longitude.toFixed(2)}`;
+    const name = (s.get('n') ?? '').trim().slice(0, 60) || `${latitude.toFixed(2)}, ${longitude.toFixed(2)}`;
     return { name, latitude, longitude };
   }
   const zip = (s.get('zip') ?? s.get('cp') ?? s.get('postcode'))?.trim();

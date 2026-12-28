@@ -1,0 +1,46 @@
+const { test, expect } = require('@playwright/test');
+
+// Directo al contenedor (sin Cloudflare ni nginx) para poder simular las cabeceras de ubicación
+const ORIGIN = process.env.ORIGIN || 'http://172.17.0.1:8430';
+const get = (request, path, headers) => request.get(ORIGIN + path, { headers, maxRedirects: 0 });
+
+test('códigos de estado', async ({ request }) => {
+  const cases = {
+    '/es/tiempo/barcelona-3128760': 200, '/es/tiempo/otro-nombre-3128760': 301, '/es/weather/barcelona-3128760': 404,
+    '/fr/meteo/paris-2988507': 404, '/es/tiempo/nada-999999999': 404, '/es/tiempo/sin-id': 404,
+    '/?lat=41&lon=2': 200, '/?coords=41.39,2.16': 200, '/?lat=999&lon=2': 404, '/?coords=abc': 404, '/?lat=41': 404,
+    '/?zip=28013&country=ES': 200, '/?zip=10001&country=US': 200, '/?zip=%3Cscript%3E': 404,
+    '/api/forecast/3128760.json': 200, '/api/forecast/abc.json': 400, '/es/here?lat=abc&lon=1': 302, '/es/here': 302,
+  };
+  for (const [path, status] of Object.entries(cases)) expect.soft((await get(request, path)).status(), path).toBe(status);
+});
+
+test('?format=json y md', async ({ request }) => {
+  const json = await (await get(request, '/?lat=41.39&lon=2.16&format=json')).json();
+  expect(json.daily.time).toHaveLength(7);
+  expect(json.hourly.time).toHaveLength(48);
+  const md = await get(request, '/es/tiempo/barcelona-3128760.md');
+  expect(md.headers()['content-type']).toContain('text/markdown');
+  expect(await md.text()).not.toMatch(/\b(NaN|undefined|null)\b/);
+});
+
+test('ubicación del visitante por cabeceras de Cloudflare', async ({ request }) => {
+  const res = await get(request, '/', { 'cf-iplatitude': '40.4165', 'cf-iplongitude': '-3.7026', 'cf-ipcity': 'Madrid', 'cf-ipcountry': 'ES', 'accept-language': 'es' });
+  expect(await res.text()).toContain('estás cerca de Madrid');
+  expect(res.headers()['cache-control']).toContain('no-store');
+  expect((await get(request, '/', { 'accept-language': 'es' })).status()).toBe(200);
+});
+
+test('país con modelo verificado: se indica y no deja huecos', async ({ request }) => {
+  const data = await (await get(request, '/api/forecast/5128581.json')).json(); // Nueva York
+  expect(data.model).toBeTruthy();
+  for (const v of [...data.hourly.temperature_2m, ...data.hourly.wind_speed_10m, ...data.daily.temperature_2m_max]) expect(Number.isFinite(v)).toBe(true);
+});
+
+test('SEO, PWA y miniatura', async ({ request }) => {
+  for (const [path, type] of [['/sitemap.xml', 'xml'], ['/robots.txt', 'text/plain'], ['/llms.txt', 'text/plain'], ['/manifest.webmanifest', 'manifest'], ['/sw.js', 'javascript'], ['/og/es/3128760.png', 'image/png'], ['/og/en/default.png', 'image/png']]) {
+    const res = await get(request, path);
+    expect.soft(res.status(), path).toBe(200);
+    expect.soft(res.headers()['content-type'], path).toContain(type);
+  }
+});
