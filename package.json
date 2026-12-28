@@ -1,0 +1,21 @@
+{
+  "name": "forecast-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "start": "node dist/server/entry.mjs"
+  },
+  "dependencies": {
+    "@astrojs/node": "^11.2.2",
+    "@astrojs/preact": "^6",
+    "@expo-google-fonts/space-grotesk": "^0.4",
+    "@fontsource/jetbrains-mono": "^5",
+    "@fontsource/space-grotesk": "^5",
+    "@resvg/resvg-js": "^2.6",
+    "astro": "^7.5.3",
+    "preact": "^10"
+  }
+}

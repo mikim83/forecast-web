@@ -1,0 +1,8 @@
+services:
+  forecast-web:
+    build: .
+    container_name: forecast-web
+    restart: unless-stopped
+    ports:
+      # Solo accesible desde los contenedores (nginx), no desde la LAN
+      - "172.17.0.1:8430:4321"

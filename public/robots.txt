@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /es/here
+Disallow: /en/here
+
+Sitemap: https://forecast.dob-world.com/sitemap.xml
