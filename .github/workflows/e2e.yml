@@ -18,13 +18,14 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      # El mismo contenedor que se despliega, en la misma dirección (172.17.0.1:8430)
+      # El mismo contenedor que se despliega, en la misma dirección (172.17.0.1:8430).
+      # Las APIs externas van simuladas (e2e/fake): desde los runners fallan a menudo.
       - name: Levantar la web
         run: |
-          sudo docker compose up -d --build
+          sudo docker compose -f docker-compose.yml -f e2e/compose.fake.yml up -d --build
           timeout 120 bash -c 'until curl -sf -o /dev/null http://172.17.0.1:8430/robots.txt; do sleep 2; done'
       - name: Pruebas
-        run: e2e/run.sh
+        run: FAKE=1 e2e/run.sh
       - name: Registro del contenedor
         if: failure()
         run: sudo docker compose logs --tail 200
