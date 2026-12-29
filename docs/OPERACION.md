@@ -36,6 +36,24 @@ Cambiar nginx:
 - Las cabeceras de seguridad las añade nginx con `calima-headers.inc` (copia en [`deploy/`](../deploy/calima-headers.inc)). Un `location` con `add_header` propio tiene que repetir el `include`.
 - HSTS lo decide Cloudflare (SSL/TLS → Edge Certificates), que sustituye el que envía nginx. Se aplica a toda la zona.
 
+## Ajustes fuera del repo
+
+Estado a 29-12-2026. Se cambian en los paneles de cada servicio.
+
+| Dónde | Ajuste |
+| --- | --- |
+| Cloudflare → Security → Settings → Precursor | **Show Interstitial desactivado**. Activado, pide un desafío a las visitas: rompe la API, las miniaturas y la instalación, y hunde PageSpeed |
+| Cloudflare → SSL/TLS → Edge Certificates | HSTS con 1 mes, con subdominios y preload marcados. Afecta a toda la zona; para entrar en la lista de precarga haría falta un año y darla de alta a mano |
+| Cloudflare → reglas WAF | Regla que deja pasar las peticiones con la cabecera `waf-trusted` |
+| Router | Sin puertos abiertos: se entra solo por el túnel |
+| GitHub → Security | Alertas de Dependabot activadas, sin PR automáticas |
+| Google Search Console | `sitemap.xml` enviado e indexación de la portada solicitada |
+
+## Dependencias
+
+- Node: imagen `node:26-slim` (LTS). Subir solo a versiones LTS.
+- Avisos abiertos a 29-12-2026: `domutils` (2 high, 4 medium) y `css-what` (3 medium). Llegan por `svgo`, que usa Astro y que el servidor no importa al atender visitas. Corregirlos exige forzar versiones mayores que `svgo` no declara soportar, así que se espera a que se actualice.
+
 ## Caché
 
 | Qué | `Cache-Control` | Quién lo pone |

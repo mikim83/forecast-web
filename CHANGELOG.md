@@ -1,5 +1,8 @@
 # Cambios
 
+## 0.7.4 — 2026-12-29
+- Documentación de los ajustes de Cloudflare, GitHub y Search Console, y de las dependencias.
+
 ## 0.7.3 — 2026-12-29
 - Seguridad: cupo diario de llamadas externas por visitante, contenedor endurecido, cabeceras de seguridad en nginx y 404 para idiomas inválidos en `/here`.
 
