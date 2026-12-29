@@ -27,6 +27,16 @@ const others = LANGS.filter((l) => l !== lang);
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Al entrar por "/" sin nada más (así abre la app instalada) se vuelve a la última ciudad vista.
+       El logo enlaza a /?lang=…, que sigue mostrando la ubicación actual. -->
+  <script is:inline>
+    if (location.pathname === '/' && !location.search) {
+      try {
+        const last = localStorage.getItem('calima-last');
+        if (last && /^\/(?![\/\\])./.test(last)) location.replace(last);
+      } catch { /* sin almacenamiento */ }
+    }
+  </script>
   <title>{title}</title>
   <link rel="preload" href={font400} as="font" type="font/woff2" crossorigin />
   <link rel="preload" href={font700} as="font" type="font/woff2" crossorigin />
@@ -50,6 +60,25 @@ const others = LANGS.filter((l) => l !== lang);
   <meta property="og:image:alt" content={title} />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#1e2d24" />
+  {data && <script is:inline>
+    // Se guarda la ciudad vista; la portada por ubicación no cuenta
+    if (!(location.pathname === '/' && [...new URLSearchParams(location.search).keys()].every((k) => k === 'lang' || k.startsWith('utm_')))) {
+      try { localStorage.setItem('calima-last', location.pathname + location.search); } catch { /* sin almacenamiento */ }
+    }
+  </script>}
+  <!-- La app instalada no tiene botón de recargar: se recarga sola si la página tiene más de 10 minutos -->
+  <script is:inline>
+    {
+      const loaded = Date.now();
+      const refresh = () => {
+        if (document.visibilityState === 'visible' && navigator.onLine && Date.now() - loaded >= 600000 && document.activeElement?.tagName !== 'INPUT') location.reload();
+      };
+      document.addEventListener('visibilitychange', refresh);
+      addEventListener('pageshow', refresh);
+      addEventListener('online', refresh);
+      setInterval(refresh, 60000);
+    }
+  </script>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
