@@ -7,10 +7,24 @@ type H = { time: string[]; temperature_2m: number[]; precipitation: number[]; pr
 // Código WMO que da nombre a cada símbolo en la leyenda
 const LEGEND: Record<string, number> = { clear: 0, partly: 2, cloud: 3, fog: 45, drizzle: 51, rain: 61, snow: 71, storm: 95 };
 
-const STEP = 32, TOP = 40, RELIEF = 190, WIND = 44, SKY = 26, PROB = 20, BASE = TOP + RELIEF;
+const STEP = 32, RELIEF = 190, WIND = 44, SKY = 26, PROB = 20, LANE = 18;
+const RANK = { yellow: 1, orange: 2, red: 3 };
+
+type Alert = { from: number; to: number; level: 'yellow' | 'orange' | 'red'; title: string; kind: string };
 
 /** Las 48 horas dibujadas como un perfil topográfico: la temperatura es el relieve. */
-export default function Profile({ hourly: h, lang }: { hourly: H; lang: Lang }) {
+export default function Profile({ hourly: h, lang, alerts = [] }: { hourly: H; lang: Lang; alerts?: Alert[] }) {
+  // Las franjas de aviso que coinciden en horas se apilan; las graves, arriba
+  const ends: number[] = [];
+  const bands = [...alerts].sort((a, b) => RANK[b.level] - RANK[a.level] || a.from - b.from).map((a) => {
+    let lane = 0;
+    while (alerts.length && ends[lane] !== undefined && alerts.some((o) => o !== a && ends[lane] >= a.from)) lane++;
+    ends[lane] = Math.max(ends[lane] ?? -1, a.to);
+    return { ...a, lane: Math.min(lane, 2) };
+  });
+  const lanes = bands.length ? Math.max(...bands.map((b) => b.lane)) + 1 : 0;
+  const TOP = 40 + lanes * LANE, BASE = TOP + RELIEF;
+  const explain = (e: React.MouseEvent) => { e.stopPropagation(); (document.getElementById('warnings') as HTMLDialogElement | null)?.showModal(); };
   const [sel, setSel] = useState(0);
   const t = T[lang];
   const n = h.time.length;
@@ -65,6 +79,7 @@ export default function Profile({ hourly: h, lang }: { hourly: H; lang: Lang }) 
         <span>{sky(h.weather_code[sel], lang).label}</span>
         <span className="wet">{rainTxt}</span>
         <span>{compass(h.wind_direction_10m[sel], lang)} {num(h.wind_speed_10m[sel], lang)} km/h</span>
+        {bands.filter((b) => sel >= b.from && sel <= b.to).map((b) => <span key={b.title} className={`alert-text ${b.level}`}>⚠ {b.title}</span>)}
       </p>
       <div className="chart">
         <svg className="axis" width="30" height={HEIGHT} aria-hidden="true">
@@ -84,6 +99,7 @@ export default function Profile({ hourly: h, lang }: { hourly: H; lang: Lang }) 
             </pattern>
           </defs>
           {h.is_day.map((d, i) => d ? null : <rect key={i} x={i * STEP} y={TOP - 14} width={STEP + 0.5} height={BASE - TOP + 14} fill={`url(#hatch${id})`} />)}
+          {bands.map((b, i) => <rect key={i} x={b.from * STEP} y={TOP - 14} width={(b.to - b.from + 1) * STEP} height={BASE - TOP + 14} className={`alert-area ${b.level}`} />)}
           {levels.map((v) => <line key={v} x1="0" x2={W} y1={y(v)} y2={y(v)} className="grid" />)}
           <path d={area} className="land" />
           <g clipPath={`url(#terrain${id})`}>
@@ -114,6 +130,18 @@ export default function Profile({ hourly: h, lang }: { hourly: H; lang: Lang }) 
                   <path d="M0 -8 L0 8 M-4 3 L0 8 L4 3" className="arrow" transform={`translate(${x(i)} ${WINDTOP + 14}) rotate(${h.wind_direction_10m[i]})`} />
                   <text x={x(i)} y={WINDTOP + 36} className="mm">{num(h.wind_speed_10m[i], lang)}</text>
                   <text x={x(i)} y={HEIGHT - 4} className={i === sel ? 'hour on' : 'hour'}>{time.slice(11, 13)}h</text>
+              </g>
+            );
+          })}
+          {bands.map((b, i) => {
+            const w = (b.to - b.from + 1) * STEP;
+            const room = Math.floor((w - 22) / 6.7); // caracteres que caben
+            const text = b.kind.length > room ? (room > 3 ? `${b.kind.slice(0, room - 1)}…` : '') : b.kind;
+            return (
+              <g key={i} className={`alert-band ${b.level}`} onClick={explain}>
+                <title>{b.title}</title>
+                <rect x={b.from * STEP} y={22 + b.lane * LANE} width={w} height={LANE - 2} />
+                <text x={b.from * STEP + 6} y={22 + b.lane * LANE + 12}>⚠ {text}</text>
               </g>
             );
           })}

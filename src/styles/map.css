@@ -97,3 +97,31 @@ footer { margin-top: 40px; padding: 14px 0 24px; border-top: 1px solid var(--ink
 .favs { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 2px; }
 .favs a { flex: none; padding: 6px 12px; border: 1px solid var(--grid); border-radius: 2px; text-decoration: none; font-size: .9rem; background: var(--paper); }
 .favs a:hover { border-color: var(--ink); }
+
+/* Avisos oficiales: amarillo, naranja y rojo, como en la leyenda de AEMET y MeteoAlarm */
+.yellow { --lv: #e3b100; --on: #1e2d24; }
+.orange { --lv: #c4560c; --on: #fff; }
+.red { --lv: #b3261e; --on: #fff; }
+.alert-line { margin: 10px 0 0; }
+.alert-chip { display: inline-flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font: inherit; font-size: .9rem; text-align: left; color: var(--ink); background: var(--paper); border: 2px solid var(--lv); border-left-width: 9px; border-radius: 2px; padding: 8px 12px; cursor: pointer; }
+.alert-chip small { color: var(--soft); }
+.alerts { width: min(560px, 100%); max-width: 100%; max-height: 85vh; margin: auto auto 0; padding: 0; color: var(--ink); background: var(--card); border: 0; border-top: 3px double var(--ink); overflow-y: auto; }
+@media (min-width: 600px) { .alerts { margin: auto; border: 1px solid var(--ink); } }
+.alerts::backdrop { background: #0007; }
+.alerts > div { padding: 4px 18px 22px; }
+.alerts form { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.alerts h2 { flex: 1; margin: 14px 0 8px; }
+.alerts form button { font: inherit; font-size: 1.1rem; background: none; border: 0; color: var(--ink); padding: 8px; cursor: pointer; }
+.alerts article { border: 1px solid var(--ink); border-left: 9px solid var(--lv); background: var(--paper); padding: 10px 12px; margin-top: 10px; }
+.alerts h3 { font-size: 1rem; }
+.alerts article p { margin-top: 6px; font-size: .9rem; white-space: pre-line; }
+.alerts .advice { color: var(--soft); }
+.alerts article .when { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .74rem; color: var(--soft); }
+.alerts a { color: inherit; }
+.alert-area { fill: var(--lv); fill-opacity: .12; }
+.alert-band { cursor: pointer; }
+.alert-band rect { fill: var(--lv); }
+.profile .alert-band text { fill: var(--on); font-weight: 700; }
+.alert-text { font-weight: 700; border-bottom: 3px solid var(--lv); }
+.week li.yellow, .week li.orange, .week li.red { box-shadow: inset 5px 0 0 var(--lv); padding-left: 10px; }
+.week .alert-day { grid-column: 1 / -1; font-size: .72rem; }

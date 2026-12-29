@@ -1,0 +1,35 @@
+---
+import { L, type Placed } from '../lib/warningText';
+import type { Lang } from '../lib/i18n';
+
+interface Props { list: Placed[]; lang: Lang; city: string; }
+const { list, lang, city } = Astro.props;
+const t = L[lang];
+const top = list[0];
+---
+<p class="alert-line">
+  <button type="button" class={`alert-chip ${top.level}`} aria-haspopup="dialog" aria-controls="warnings">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 2 21h20L12 3Zm0 7v5m0 3h.01"/></svg>
+    {top.title}{list.length > 1 && <small>+{list.length - 1} {t.more}</small>}
+  </button>
+</p>
+<dialog id="warnings" class="alerts" aria-labelledby="warnings-title">
+  <div>
+    <form method="dialog"><h2 id="warnings-title">{t.title} {city}</h2><button aria-label={t.close}>✕</button></form>
+    {list.map((w) => (
+      <article class={w.level}>
+        <h3>{w.title}</h3>
+        <p class="when">{w.when}</p>
+        {w.description && <p>{w.description}</p>}
+        {w.instruction && <p class="advice">{w.instruction}</p>}
+        <p class="when">{t.source}: {w.source} · <a href={w.url} rel="noopener" target="_blank">{t.official} ↗</a></p>
+      </article>
+    ))}
+  </div>
+</dialog>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.alerts');
+  document.querySelector('.alert-chip')?.addEventListener('click', () => dialog?.showModal());
+  // Un toque en el fondo oscurecido también cierra
+  dialog?.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+</script>

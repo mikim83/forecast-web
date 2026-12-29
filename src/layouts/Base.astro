@@ -71,7 +71,7 @@ const others = LANGS.filter((l) => l !== lang);
     {
       const loaded = Date.now();
       const refresh = () => {
-        if (document.visibilityState === 'visible' && navigator.onLine && Date.now() - loaded >= 600000 && document.activeElement?.tagName !== 'INPUT') location.reload();
+        if (document.visibilityState === 'visible' && navigator.onLine && Date.now() - loaded >= 600000 && document.activeElement?.tagName !== 'INPUT' && !document.querySelector('dialog[open]')) location.reload();
       };
       document.addEventListener('visibilitychange', refresh);
       addEventListener('pageshow', refresh);

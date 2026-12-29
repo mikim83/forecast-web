@@ -4,6 +4,7 @@ services:
   forecast-web:
     environment:
       NODE_OPTIONS: --require /fake/preload.js
+      AEMET_API_KEY: fake
     volumes:
       - ./e2e/fake:/fake:ro
       - ./src/data/cities.json:/fake-cities.json:ro

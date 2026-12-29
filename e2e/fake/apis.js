@@ -57,11 +57,59 @@ function forecast(q) {
   };
 }
 
-/** Devuelve { status, body } o null si la URL no es de una API simulada. */
+// ---------- Avisos ----------
+
+/** Hora local de Madrid (la de la previsión simulada) a instante ISO; `day` 0 es hoy. */
+function madrid(day, hour) {
+  const today = iso(new Date());
+  const probe = new Date(`${today}T12:00:00Z`);
+  const offset = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', hourCycle: 'h23' }).format(probe)) - 12;
+  return new Date(Date.parse(`${today}T00:00:00Z`) + (day * 24 + hour - offset) * 3600_000).toISOString();
+}
+
+const around = (lat, lon) => [[lat - 0.5, lon - 0.5], [lat - 0.5, lon + 0.5], [lat + 0.5, lon + 0.5], [lat + 0.5, lon - 0.5], [lat - 0.5, lon - 0.5]];
+
+function cap({ level, code, start, end, lat, lon, description }) {
+  const info = (language, event) => `<info><language>${language}</language><event>${event}</event><onset>${start}</onset><expires>${end}</expires>
+    <description>${description}</description><instruction>Esté atento.</instruction>
+    <eventCode><valueName>AEMET-Meteoalerta fenomeno</valueName><value>${code};x</value></eventCode>
+    <parameter><valueName>AEMET-Meteoalerta nivel</valueName><value>${level}</value></parameter>
+    <area><areaDesc>Zona</areaDesc><polygon>${around(lat, lon).map((p) => p.join(',')).join(' ')}</polygon></area></info>`;
+  return `<?xml version="1.0"?><alert><status>Actual</status><msgType>Alert</msgType>${info('es-ES', 'Aviso')}${info('en-GB', 'Warning')}</alert>`;
+}
+
+function tar(files) {
+  const blocks = files.flatMap((text, i) => {
+    const data = Buffer.from(text);
+    const head = Buffer.alloc(512);
+    head.write(`aviso${i}.xml`);
+    head.write(data.length.toString(8).padStart(11, '0'), 124);
+    return [head, data, Buffer.alloc((512 - (data.length % 512)) % 512)];
+  });
+  return Buffer.concat([...blocks, Buffer.alloc(1024)]);
+}
+
+// Barcelona: viento naranja desde hoy y lluvia amarilla mañana. Girona y Madrid: ninguno vigente
+const spanish = () => tar([
+  cap({ level: 'amarillo', code: 'PR', start: madrid(1, 13), end: madrid(1, 20), lat: 41.39, lon: 2.16, description: 'Acumulada en 1 hora: 20 mm.' }),
+  cap({ level: 'naranja', code: 'VI', start: madrid(0, 0), end: madrid(1, 16), lat: 41.39, lon: 2.16, description: 'Rachas máximas: 90 km/h. <script>window.x=1</script>'.replace(/</g, '&lt;') }),
+  cap({ level: 'verde', code: 'NE', start: madrid(0, 0), end: madrid(1, 20), lat: 41.39, lon: 2.16, description: 'Sin aviso.' }),
+  cap({ level: 'rojo', code: 'TO', start: madrid(-3, 0), end: madrid(-2, 0), lat: 40.42, lon: -3.7, description: 'Caducado.' }),
+]);
+
+/** Devuelve { status, body } (o { status, raw }), o null si la URL no es de una API simulada. */
 exports.handle = (href) => {
   const url = new URL(href);
   const q = url.searchParams;
   const lang = q.get('language') ?? 'en';
+  if (url.hostname === 'opendata.aemet.es') {
+    return url.pathname.includes('/avisos_cap/') ? { status: 200, body: { estado: 200, datos: 'https://opendata.aemet.es/opendata/sh/avisos' } } : { status: 200, raw: spanish() };
+  }
+  if (url.hostname === 'api.weather.gov') {
+    const here = q.get('point')?.startsWith('40.71');
+    return { status: 200, body: { features: here ? [{ properties: { status: 'Actual', messageType: 'Alert', severity: 'Severe', event: 'Winter Storm Warning', description: 'Heavy snow.', instruction: '', onset: madrid(0, 0), ends: madrid(1, 12) } }] : [] } };
+  }
+  if (url.hostname === 'api.weather.gc.ca') return { status: 200, body: { features: [] } };
   if (url.hostname === 'api.zippopotam.us') return { status: 404, body: {} };
   if (url.hostname === 'api.open-meteo.com') return { status: 200, body: forecast(q) };
   if (url.hostname !== 'geocoding-api.open-meteo.com') return null;
