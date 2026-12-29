@@ -1,0 +1,9 @@
+# Solo para pruebas: docker compose -f docker-compose.yml -f e2e/compose.fake.yml up -d
+# (las rutas son relativas a la raíz del proyecto)
+services:
+  forecast-web:
+    environment:
+      NODE_OPTIONS: --require /fake/preload.js
+    volumes:
+      - ./e2e/fake:/fake:ro
+      - ./src/data/cities.json:/fake-cities.json:ro

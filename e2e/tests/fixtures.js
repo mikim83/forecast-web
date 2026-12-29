@@ -1,7 +1,18 @@
 const base = require('@playwright/test');
+const fake = require('../fake/apis');
 
 /** Toda prueba falla si la página lanza una excepción o deja un error de hidratación. */
 exports.test = base.test.extend({
+  // Con FAKE=1 también el buscador usa la API simulada; las rutas de cada prueba tienen preferencia
+  context: async ({ context }, use) => {
+    if (process.env.FAKE) {
+      await context.route('**/geocoding-api.open-meteo.com/**', (route) => {
+        const { status, body } = fake.handle(route.request().url());
+        return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
+      });
+    }
+    await use(context);
+  },
   page: async ({ page }, use) => {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
