@@ -18,5 +18,5 @@ try { data = await forecast(lat, lon, cc); } catch { Astro.response.status = 503
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 ---
 <Base lang={lang} title={`${name} | ${t.brand}`} description={t.homeDesc} alternates={Object.fromEntries(LANGS.map((l) => [l, `/${l}/here${Astro.url.search}`]))} noindex data={data} country={cc}>
-  {data ? <View place={{ name, latitude: lat, longitude: lon }} data={data} lang={lang} heading={name} /> : <h1 class="message">{t.unavailable}</h1>}
+  {data ? <View place={{ name, latitude: lat, longitude: lon, country_code: cc }} data={data} lang={lang} heading={name} /> : <h1 class="message">{t.unavailable}</h1>}
 </Base>

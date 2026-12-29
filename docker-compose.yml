@@ -3,6 +3,10 @@ services:
     build: .
     container_name: forecast-web
     restart: unless-stopped
+    # Claves (AEMET_API_KEY para los avisos de España). Sin el fichero, España queda sin avisos
+    env_file:
+      - path: ${FORECAST_ENV:-/home/mikim/.config/forecast/app.env}
+        required: false
     ports:
       # Solo accesible desde los contenedores (nginx), no desde la LAN
       - "172.17.0.1:8430:4321"

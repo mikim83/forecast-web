@@ -3,6 +3,9 @@ import Profile from '../components/Profile';
 import Icon from '../components/Icon';
 import Share from '../components/Share';
 import Star from '../components/Star';
+import Warnings from '../components/Warnings.astro';
+import { warningsFor } from '../lib/warnings';
+import { place as onTimeline } from '../lib/warningText';
 import { T, sky, compass, num, fmt, type Lang } from '../lib/i18n';
 import { region, placePath, type Place, type Forecast } from '../lib/weather';
 import { summary } from '../lib/text';
@@ -18,6 +21,8 @@ const clock = (v: unknown) => /T(\d\d:\d\d)/.exec(String(v))?.[1] ?? '—';
 const now = sky(c.weather_code, lang);
 // Sin id (coordenadas) se comparte la URL que se está viendo
 const shareUrl = place.id ? new URL(placePath(place, lang), Astro.site).href : undefined;
+const found = await warningsFor(place.latitude, place.longitude, place.country_code, lang);
+const alerts = onTimeline(found ?? [], data.timezone, data.hourly.time, d.time, lang);
 ---
 <section class="hero">
   <p class="coords">{dms(place.latitude, 'N', 'S')} · {dms(place.longitude, 'E', lang === 'en' ? 'W' : 'O')} · {t.elevation} {num(data.elevation, lang)} m</p>
@@ -26,6 +31,7 @@ const shareUrl = place.id ? new URL(placePath(place, lang), Astro.site).href : u
     <Star client:load lang={lang} place={{ id: place.id, lat: place.latitude, lon: place.longitude, name: place.name }} />
   </div>
   <p class="region">{region(place) && `${region(place)} — `}{t.localTime}: <time datetime={c.time}>{fmt(c.time, lang, { weekday: 'long', hour: '2-digit', minute: '2-digit' })}</time></p>
+  {alerts.length > 0 && <Warnings list={alerts} lang={lang} city={place.name} />}
   <div class="now">
     <p class="big">{num(c.temperature_2m, lang)}<span>°C</span></p>
     <p class="sky"><Icon name={!c.is_day && now.icon === 'clear' ? 'night' : now.icon} size={44} /> {now.label}</p>
@@ -46,14 +52,14 @@ const shareUrl = place.id ? new URL(placePath(place, lang), Astro.site).href : u
 
 <section aria-labelledby="h-hours">
   <h2 id="h-hours">{t.hours}</h2>
-  <Profile client:visible hourly={data.hourly as any} lang={lang} />
+  <Profile client:visible hourly={data.hourly as any} lang={lang} alerts={alerts.filter((a) => a.from >= 0).map(({ from, to, level, title, kind }) => ({ from, to, level, title, kind }))} />
 </section>
 
 <section aria-labelledby="h-week">
   <h2 id="h-week">{t.week}</h2>
   <ol class="week">
     {d.time.map((day, i) => (
-      <li>
+      <li class={alerts.find((a) => a.days[i])?.level}>
         <span class="day">{i === 0 ? t.today : fmt(day, lang, { weekday: 'short', day: 'numeric' })}</span>
         <Icon name={sky(d.weather_code[i], lang).icon} label={sky(d.weather_code[i], lang).label} />
         <span class="min">{num(d.temperature_2m_min[i], lang)}°</span>
@@ -64,6 +70,7 @@ const shareUrl = place.id ? new URL(placePath(place, lang), Astro.site).href : u
           {d.precipitation_probability_max[i] != null && <small title={`${t.rain}: ${d.precipitation_probability_max[i]} % ${t.prob}`}>{d.precipitation_probability_max[i]} %</small>}
         </span>
         <span class="blow">{compass(d.wind_direction_10m_dominant[i], lang)} {num(d.wind_speed_10m_max[i], lang)} km/h</span>
+        {alerts.some((a) => a.days[i]) && <span class="alert-day">⚠ {[...new Set(alerts.filter((a) => a.days[i]).map((a) => a.title))].join(' · ')}</span>}
       </li>
     ))}
   </ol>

@@ -43,4 +43,8 @@ Usa la imagen oficial de Playwright (Docker), así que no instala nada en el ser
 
 `python3 scripts/cities.py` regenera las ciudades del sitemap.
 
+## Avisos
+
+AEMET (España, con `AEMET_API_KEY` en `~/.config/forecast/app.env`), NOAA (EE. UU.) y Environment Canada. En el resto de países no se muestra nada: nunca se afirma que no haya avisos.
+
 Límites: caché en memoria (15 min para la previsión) y tope de 8.000 llamadas diarias a las APIs externas.
