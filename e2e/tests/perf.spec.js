@@ -1,7 +1,8 @@
 const { test, expect } = require('@playwright/test');
 
 // Presupuestos para móvil con CPU 4x más lenta y red 4G. Si se superan, la web ha empeorado.
-const BUDGET = { kb: 180, requests: 25, lcp: 2500, cls: 0.1, blocking: 200 };
+// (sin comprimir: el contenedor no comprime, lo hace Cloudflare. Incluye la tabla por horas para lectores)
+const BUDGET = { kb: 200, requests: 25, lcp: 2500, cls: 0.1, blocking: 200 };
 
 test.describe.configure({ mode: 'serial', retries: 0 });
 

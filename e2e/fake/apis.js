@@ -35,7 +35,7 @@ function forecast(q) {
   const value = (name, i) => {
     if (name.startsWith('temperature_2m_min')) return 8 + (i % 3);
     if (name.startsWith('temperature')) return Math.round((14 + 5 * Math.sin((i - 9) / 3.8)) * 10) / 10;
-    if (name === 'apparent_temperature') return 13;
+    if (name === 'apparent_temperature') return -0.4; // para comprobar que no sale "-0"
     if (name === 'weather_code') return [0, 2, 3, 61, 71, 95, 45][Math.floor(i / 3) % 7];
     if (name.startsWith('precipitation_probability')) return (i * 7) % 100;
     if (name.startsWith('precipitation')) return i % 9 === 3 ? 1.4 : 0;

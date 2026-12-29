@@ -9,6 +9,7 @@ export const T = {
   ca: {
     locale: 'ca-ES', brand: 'Calima', search: 'Cerca una ciutat', locate: 'Fes servir la meva ubicació',
     locating: 'Localitzant…', locateFail: 'No s’ha pogut obtenir la teva ubicació.', noResults: 'Sense resultats', searchFail: 'La cerca ha fallat.',
+    found: (n: number) => (n === 1 ? '1 resultat' : `${n} resultats`),
     now: 'Ara', feels: 'Sensació', humidity: 'Humitat', wind: 'Vent', gusts: 'Ratxes', pressure: 'Pressió',
     uv: 'UV màx.', sunrise: 'Sortida del sol', sunset: 'Posta de sol', hours: 'Pròximes 48 hores', week: '7 dies',
     rain: 'Pluja', prob: 'prob.', today: 'Avui', elevation: 'Altitud', yourLocation: 'La teva ubicació',
@@ -24,6 +25,7 @@ export const T = {
   es: {
     locale: 'es-ES', brand: 'Calima', search: 'Busca una ciudad', locate: 'Usar mi ubicación',
     locating: 'Localizando…', locateFail: 'No se ha podido obtener tu ubicación.', noResults: 'Sin resultados', searchFail: 'La búsqueda ha fallado.',
+    found: (n: number) => (n === 1 ? '1 resultado' : `${n} resultados`),
     now: 'Ahora', feels: 'Sensación', humidity: 'Humedad', wind: 'Viento', gusts: 'Rachas', pressure: 'Presión',
     uv: 'UV máx.', sunrise: 'Amanece', sunset: 'Anochece', hours: 'Próximas 48 horas', week: '7 días',
     rain: 'Lluvia', prob: 'prob.', today: 'Hoy', elevation: 'Altitud', yourLocation: 'Tu ubicación',
@@ -39,6 +41,7 @@ export const T = {
   en: {
     locale: 'en-GB', brand: 'Calima', search: 'Search a city', locate: 'Use my location',
     locating: 'Locating…', locateFail: 'Could not get your location.', noResults: 'No results', searchFail: 'Search failed.',
+    found: (n: number) => (n === 1 ? '1 result' : `${n} results`),
     now: 'Now', feels: 'Feels like', humidity: 'Humidity', wind: 'Wind', gusts: 'Gusts', pressure: 'Pressure',
     uv: 'Max UV', sunrise: 'Sunrise', sunset: 'Sunset', hours: 'Next 48 hours', week: '7 days',
     rain: 'Rain', prob: 'chance', today: 'Today', elevation: 'Elevation', yourLocation: 'Your location',
@@ -77,8 +80,13 @@ export function fmt(local: string, lang: Lang, opts: Intl.DateTimeFormatOptions)
   const d = new Date((local.length === 10 ? local + 'T00:00' : local) + 'Z');
   return new Intl.DateTimeFormat(T[lang].locale, { ...opts, timeZone: 'UTC' }).format(d);
 }
-export const num = (v: number, lang: Lang, d = 0) =>
-  new Intl.NumberFormat(T[lang].locale, { maximumFractionDigits: d, minimumFractionDigits: d }).format(v);
+export function num(v: number, lang: Lang, d = 0) {
+  // Entre -1 y 0 se muestra un decimal: "-0" no existe y "0" ocultaría que hiela
+  const digits = v < 0 && v > -1 ? Math.max(d, 1) : d;
+  const zero = Number(v.toFixed(digits)) === 0;
+  const shown = zero ? d : digits;
+  return new Intl.NumberFormat(T[lang].locale, { maximumFractionDigits: shown, minimumFractionDigits: shown }).format(zero ? 0 : v);
+}
 /** Idioma principal del navegador: catalán, castellano o inglés; cualquier otro, inglés. */
 export function langFrom(header: string | null): Lang {
   const preferred = (header ?? '').split(',')

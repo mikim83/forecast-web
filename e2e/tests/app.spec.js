@@ -34,13 +34,15 @@ test('un valor guardado que apunte fuera de la web se ignora', async ({ page }) 
   }
 });
 
-test('se recarga sola cuando la página tiene más de 10 minutos', async ({ page }) => {
+test('se recarga al volver a la app pasados 10 minutos, no mientras se lee', async ({ page }) => {
   await page.clock.install();
   await open(page, BCN);
   await mark(page);
   await page.clock.fastForward('05:00');
   expect(await marked(page)).toBe(true);
-  await page.clock.fastForward('06:00');
+  await page.clock.fastForward('30:00');
+  expect(await marked(page), 'a la vista no se recarga').toBe(true);
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await expect.poll(() => marked(page).catch(() => true)).toBe(false);
 });
 
@@ -50,5 +52,6 @@ test('no se recarga mientras se está escribiendo en el buscador', async ({ page
   await mark(page);
   await page.locator('.search input').focus();
   await page.clock.fastForward('20:00');
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   expect(await marked(page)).toBe(true);
 });

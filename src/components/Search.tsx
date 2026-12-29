@@ -74,15 +74,17 @@ export default function Search({ lang }: { lang: Lang }) {
       </div>
       {shown && (
         <ul id={list} role="listbox" onMouseDown={(e) => e.preventDefault()}>
-          {items.length === 0 && <li className="empty">{t.noResults}</li>}
+          {items.length === 0 && <li className="empty" role="presentation">{t.noResults}</li>}
           {items.map((r, i) => (
-            <li key={r.id} id={`${list}-${i}`} role="option" aria-selected={i === active}>
-              <a href={href(r)}>{r.name}<small>{[r.admin1, r.country].filter(Boolean).join(', ')}</small></a>
+            <li key={r.id} role="presentation">
+              <a id={`${list}-${i}`} role="option" aria-selected={i === active} href={href(r)}>{r.name}<small>{[r.admin1, r.country].filter(Boolean).join(', ')}</small></a>
             </li>
           ))}
         </ul>
       )}
       <p className="status" role="status">{status}</p>
+      {/* El número de resultados solo se anuncia; a la vista ya está la lista */}
+      <p className="sr-only" role="status">{shown ? (items.length ? t.found(items.length) : t.noResults) : ''}</p>
     </div>
   );
 }
