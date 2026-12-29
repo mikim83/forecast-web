@@ -1,0 +1,35 @@
+# Cambios
+
+## 0.7.1 — 2026-12-29
+- Documentación: arquitectura, operación, pruebas, historial y copia de la configuración de nginx.
+
+## 0.7.0 — 2026-12-29
+- Accesibilidad para lectores de pantalla.
+- Un decimal entre -1 y 0 grados, para no mostrar "-0".
+
+## 0.6.1 — 2026-12-29
+- Dominio principal `calima.dob-world.com`; el anterior redirige.
+
+## 0.6.0 — 2026-12-29
+- Avisos oficiales de AEMET, NOAA y Environment Canada.
+
+## 0.5.0 — 2026-12-29
+- Recuerda la última ciudad y se actualiza al volver a la aplicación.
+
+## 0.4.2 — 2026-12-29
+- Estado de las pruebas en el README.
+
+## 0.4.1 — 2026-12-29
+- Pruebas e2e en GitHub Actions.
+
+## 0.4.0 — 2026-12-29
+- Gráfico de las 48 horas completas, con cielo y probabilidad de lluvia.
+
+## 0.3.0 — 2026-12-28
+- Favoritas, modelo por país, batería de pruebas y correcciones.
+
+## 0.2.0 — 2026-12-28
+- Nombre Calima, catalán y aplicación instalable.
+
+## 0.1.0 — 2026-12-28
+- Primera versión: previsión mundial, perfil de 48 h, consulta por URL y miniaturas.
