@@ -1,5 +1,8 @@
 # Cambios
 
+## 0.7.2 — 2026-12-29
+- Node 26 LTS (antes 22).
+
 ## 0.7.1 — 2026-12-29
 - Documentación: arquitectura, operación, pruebas, historial y copia de la configuración de nginx.
 
