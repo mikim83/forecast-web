@@ -30,6 +30,12 @@ Cambiar nginx:
     sudo docker compose exec -T nginx nginx -t
     sudo docker compose exec -T nginx nginx -s reload
 
+## Seguridad
+
+- El contenedor va con el disco de solo lectura (`/tmp` en memoria), sin capacidades, con 512 MB y 200 procesos como máximo.
+- Las cabeceras de seguridad las añade nginx con `calima-headers.inc` (copia en [`deploy/`](../deploy/calima-headers.inc)). Un `location` con `add_header` propio tiene que repetir el `include`.
+- HSTS lo decide Cloudflare (SSL/TLS → Edge Certificates), que sustituye el que envía nginx. Se aplica a toda la zona.
+
 ## Caché
 
 | Qué | `Cache-Control` | Quién lo pone |
@@ -60,7 +66,7 @@ Regenerar las ciudades del sitemap: `python3 scripts/cities.py`, y reconstruir.
 | --- | --- |
 | Error 1015 de Cloudflare | Demasiadas peticiones desde una IP (por ejemplo, pruebas contra la web pública sin la cabecera WAF) |
 | 429 | Límite de nginx: 5 peticiones/s por IP, con ráfaga de 30 |
-| 503 "no disponible" | Open-Meteo no responde o se ha agotado el presupuesto diario |
+| 503 "no disponible" | Open-Meteo no responde, o se ha agotado el presupuesto diario o el cupo del visitante |
 | No salen avisos en España | Falta `AEMET_API_KEY`, o AEMET lleva más de 3 h sin responder (`avisos aemet` en el registro) |
 | La portada no acierta la ciudad | Faltan las cabeceras de ubicación de Cloudflare |
 

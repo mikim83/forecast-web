@@ -1,5 +1,8 @@
 # Cambios
 
+## 0.7.3 — 2026-12-29
+- Seguridad: cupo diario de llamadas externas por visitante, contenedor endurecido, cabeceras de seguridad en nginx y 404 para idiomas inválidos en `/here`.
+
 ## 0.7.2 — 2026-12-29
 - Node 26 LTS (antes 22).
 

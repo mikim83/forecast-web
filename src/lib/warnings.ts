@@ -4,6 +4,7 @@
  */
 import { gunzipSync } from 'node:zlib';
 import type { Lang } from './i18n';
+import { charge } from './quota';
 
 export type Level = 'yellow' | 'orange' | 'red';
 export interface Warning {
@@ -172,6 +173,7 @@ async function byPoint(source: typeof nws, lat: number, lon: number) {
   const key = `${source.name}:${lat},${lon}`;
   const hit = points.get(key);
   if (hit && Date.now() - hit.at < TTL) return hit.list;
+  charge();
   const list = await source(lat, lon);
   if (points.size > 2000) points.delete(points.keys().next().value!);
   points.set(key, { at: Date.now(), list });
