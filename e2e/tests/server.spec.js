@@ -44,3 +44,11 @@ test('SEO, PWA y miniatura', async ({ request }) => {
     expect.soft(res.headers()['content-type'], path).toContain(type);
   }
 });
+
+test('ningún enlace apunta al dominio anterior', async ({ request }) => {
+  for (const path of ['/es/tiempo/barcelona-3128760', '/sitemap.xml', '/robots.txt', '/llms.txt']) {
+    const body = await (await get(request, path)).text();
+    expect.soft(body, path).not.toContain('forecast.dob-world.com');
+    expect.soft(body, path).toContain('calima.dob-world.com');
+  }
+});

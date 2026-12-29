@@ -4,7 +4,7 @@
 const http = require('http');
 const https = require('https');
 
-const target = new URL(process.env.PROD ? 'https://forecast.dob-world.com' : process.env.ORIGIN || 'http://172.17.0.1:8430');
+const target = new URL(process.env.PROD ? 'https://calima.dob-world.com' : process.env.ORIGIN || 'http://172.17.0.1:8430');
 const lib = target.protocol === 'https:' ? https : http;
 
 http.createServer((req, res) => {

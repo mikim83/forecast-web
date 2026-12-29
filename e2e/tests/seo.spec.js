@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-const SITE = 'https://forecast.dob-world.com';
+const SITE = 'https://calima.dob-world.com';
 const PAGES = ['/', '/?lang=ca', '/?lang=en', '/ca/temps/barcelona-3128760', '/es/tiempo/barcelona-3128760', '/en/weather/barcelona-3128760', '/en/weather/new-york-5128581'];
 
 /** Lee lo que ve un buscador: el HTML del servidor, sin ejecutar JavaScript de la página. */

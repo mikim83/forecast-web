@@ -4,4 +4,4 @@ Disallow: /ca/here
 Disallow: /es/here
 Disallow: /en/here
 
-Sitemap: https://forecast.dob-world.com/sitemap.xml
+Sitemap: https://calima.dob-world.com/sitemap.xml
