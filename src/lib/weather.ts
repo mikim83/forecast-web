@@ -1,5 +1,6 @@
 import { KIND, type Lang } from './i18n';
 import { modelFor, merge, VERIFIED } from './models';
+import { charge } from './quota';
 
 export interface Place {
   id?: number; name: string; admin1?: string; country?: string; country_code?: string;
@@ -41,6 +42,7 @@ async function load<T>(url: string, ttl: number): Promise<T> {
   if (today !== day) { day = today; used = 0; }
   try {
     if (used >= DAILY_BUDGET) throw new Error('budget');
+    charge();
     used++;
     const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
     if (res.status === 400 || res.status === 404) {

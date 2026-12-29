@@ -1,11 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
 import View from '../../views/Forecast.astro';
-import { T, LANGS, type Lang } from '../../lib/i18n';
+import { T, LANGS, isLang } from '../../lib/i18n';
 import { forecast, type Forecast } from '../../lib/weather';
 
-const lang = Astro.params.lang as Lang;
-if (!T[lang]) return new Response('Not found', { status: 404 });
+const lang = Astro.params.lang;
+if (!isLang(lang)) return new Response('Not found', { status: 404 });
 const t = T[lang];
 const s = Astro.url.searchParams;
 // Number('') es 0: un parámetro vacío no debe acabar en el punto 0,0

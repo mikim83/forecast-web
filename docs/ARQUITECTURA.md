@@ -50,6 +50,8 @@ Si una fuente falla y hay un dato de menos de 6 h, se sirve ese. Las coordenadas
 
 El tope es de 8.000 llamadas al día entre Open-Meteo y zippopotam.us (el plan gratuito de Open-Meteo admite 10.000). Los avisos no cuentan. Un país con modelo propio gasta dos llamadas por previsión. Agotado el tope y sin dato guardado, la página responde 503.
 
+Además, cada visitante (IP, o prefijo /64 en IPv6) puede provocar como mucho 300 llamadas externas al día (`src/lib/quota.ts`): lo que ya está en caché no cuenta. Quien llega sin `CF-Connecting-IP` comparte un único cupo.
+
 La caché de navegador y CDN está en [OPERACION.md](OPERACION.md#caché).
 
 ## Modelo por país

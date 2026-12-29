@@ -11,6 +11,7 @@ test('códigos de estado', async ({ request }) => {
     '/?lat=41&lon=2': 200, '/?coords=41.39,2.16': 200, '/?lat=999&lon=2': 404, '/?coords=abc': 404, '/?lat=41': 404,
     '/?zip=28013&country=ES': 200, '/?zip=10001&country=US': 200, '/?zip=%3Cscript%3E': 404,
     '/api/forecast/3128760.json': 200, '/api/forecast/abc.json': 400, '/es/here?lat=abc&lon=1': 302, '/es/here': 302,
+    '/constructor/here?lat=1&lon=1': 404, '/__proto__/here?lat=1&lon=1': 404,
   };
   for (const [path, status] of Object.entries(cases)) expect.soft((await get(request, path)).status(), path).toBe(status);
 });
@@ -51,4 +52,17 @@ test('ningún enlace apunta al dominio anterior', async ({ request }) => {
     expect.soft(body, path).not.toContain('forecast.dob-world.com');
     expect.soft(body, path).toContain('calima.dob-world.com');
   }
+});
+
+// Gasta cientos de llamadas: solo con las APIs simuladas
+test('un solo visitante no puede agotar el cupo de todos', async ({ request }) => {
+  test.skip(!process.env.FAKE, 'solo con las APIs simuladas');
+  test.setTimeout(120000);
+  const ask = async (ip, lon) => (await get(request, `/?lat=10&lon=${lon.toFixed(2)}&format=json`, { 'cf-connecting-ip': ip })).status();
+  const statuses = [];
+  for (let i = 0; i < 305; i++) statuses.push(await ask('203.0.113.7', i / 100));
+  expect(statuses.filter((s) => s === 200)).toHaveLength(300);
+  expect(statuses.at(-1)).toBe(503);
+  expect(await ask('203.0.113.8', 9.99), 'otro visitante sigue bien').toBe(200);
+  expect(await ask('203.0.113.7', 0), 'lo ya guardado se sigue sirviendo').toBe(200);
 });
