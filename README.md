@@ -8,6 +8,21 @@ Previsión del tiempo para cualquier población del mundo — https://calima.dob
 
 Astro (SSR) + Preact en modo compatible. Datos de [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, plan gratuito no comercial).
 
+## Qué ofrece
+
+- Ahora, las próximas 48 horas y 7 días, en catalán, castellano e inglés.
+- Búsqueda por nombre, ubicación, coordenadas o código postal.
+- Avisos oficiales en España, EE. UU. y Canadá.
+- Favoritas, última ciudad e instalación como aplicación.
+- HTML legible sin JavaScript, Markdown y JSON.
+
+## Documentación
+
+- [Arquitectura](docs/ARQUITECTURA.md): cómo funciona, caché, modelos, avisos y mapa del código
+- [Operación](docs/OPERACION.md): despliegue, configuración, nginx, problemas habituales y versiones
+- [Pruebas](docs/PRUEBAS.md): Playwright, APIs simuladas y GitHub Actions
+- [Cambios](CHANGELOG.md)
+
 ## Despliegue
 
     sudo docker compose up -d --build
@@ -49,4 +64,4 @@ Usa la imagen oficial de Playwright (Docker), así que no instala nada en el ser
 
 AEMET (España, con `AEMET_API_KEY` en `~/.config/forecast/app.env`), NOAA (EE. UU.) y Environment Canada. En el resto de países no se muestra nada: nunca se afirma que no haya avisos.
 
-Límites: caché en memoria (15 min para la previsión) y tope de 8.000 llamadas diarias a las APIs externas.
+Límites: caché en memoria (15 min para la previsión) y tope de 8.000 llamadas diarias a Open-Meteo y zippopotam.us.
