@@ -1,7 +1,7 @@
 const { test, expect, open, BCN } = require('./fixtures');
 
 const input = (page) => page.locator('.search input');
-const results = (page) => page.locator('.search [role=option] a');
+const results = (page) => page.locator('.search [role=option]');
 const press = (locator, isMobile) => (isMobile ? locator.tap() : locator.click());
 
 test.beforeEach(async ({ page }) => { await open(page, BCN); });

@@ -9,6 +9,7 @@ import { place as onTimeline } from '../lib/warningText';
 import { T, sky, compass, num, fmt, type Lang } from '../lib/i18n';
 import { region, placePath, type Place, type Forecast } from '../lib/weather';
 import { summary } from '../lib/text';
+import { daySentence, speech, windFrom } from '../lib/speech';
 
 interface Props { place: Place; data: Forecast; lang: Lang; heading: string; }
 const { place, data, lang, heading } = Astro.props;
@@ -37,7 +38,7 @@ const alerts = onTimeline(found ?? [], data.timezone, data.hourly.time, d.time, 
     <p class="sky"><Icon name={!c.is_day && now.icon === 'clear' ? 'night' : now.icon} size={44} /> {now.label}</p>
     <dl>
       <div><dt>{t.feels}</dt><dd>{num(c.apparent_temperature, lang)} °C</dd></div>
-      <div><dt>{t.wind}</dt><dd>{compass(c.wind_direction_10m, lang)} {num(c.wind_speed_10m, lang)} km/h</dd></div>
+      <div><dt>{t.wind}</dt><dd><span aria-hidden="true">{compass(c.wind_direction_10m, lang)}</span><span class="sr-only">{windFrom(c.wind_direction_10m, lang)},</span> {num(c.wind_speed_10m, lang)} km/h</dd></div>
       <div><dt>{t.gusts}</dt><dd>{num(c.wind_gusts_10m, lang)} km/h</dd></div>
       <div><dt>{t.humidity}</dt><dd>{num(c.relative_humidity_2m, lang)} %</dd></div>
       <div><dt>{t.pressure}</dt><dd>{num(c.pressure_msl, lang)} hPa</dd></div>
@@ -53,6 +54,25 @@ const alerts = onTimeline(found ?? [], data.timezone, data.hourly.time, d.time, 
 <section aria-labelledby="h-hours">
   <h2 id="h-hours">{t.hours}</h2>
   <Profile client:visible hourly={data.hourly as any} lang={lang} alerts={alerts.filter((a) => a.from >= 0).map(({ from, to, level, title, kind }) => ({ from, to, level, title, kind }))} />
+  <div class="sr-only">
+    <table>
+      <caption>{speech(lang).hourly}</caption>
+      <thead><tr>{speech(lang).cols.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+      <tbody>
+        {data.hourly.time.map((time, i) => (
+          <tr>
+            <th scope="row">{fmt(time, lang, { weekday: 'long', hour: '2-digit', minute: '2-digit' })}</th>
+            <td>{num(data.hourly.temperature_2m[i], lang)} {speech(lang).deg}</td>
+            <td>{sky(data.hourly.weather_code[i], lang).label}</td>
+            <td>{num(data.hourly.precipitation[i], lang, 1)} mm</td>
+            <td>{data.hourly.precipitation_probability[i] ?? 0} %</td>
+            <td>{windFrom(data.hourly.wind_direction_10m[i], lang)}, {num(data.hourly.wind_speed_10m[i], lang)} km/h</td>
+            <td>{alerts.filter((a) => i >= a.from && i <= a.to).map((a) => a.title).join(', ') || speech(lang).none}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
 </section>
 
 <section aria-labelledby="h-week">
@@ -60,10 +80,12 @@ const alerts = onTimeline(found ?? [], data.timezone, data.hourly.time, d.time, 
   <ol class="week">
     {d.time.map((day, i) => (
       <li class={alerts.find((a) => a.days[i])?.level}>
+        <p class="sr-only">{daySentence(data, i, lang, t.today, alerts)}</p>
+        <div class="cols" aria-hidden="true">
         <span class="day">{i === 0 ? t.today : fmt(day, lang, { weekday: 'short', day: 'numeric' })}</span>
-        <Icon name={sky(d.weather_code[i], lang).icon} label={sky(d.weather_code[i], lang).label} />
+        <Icon name={sky(d.weather_code[i], lang).icon} />
         <span class="min">{num(d.temperature_2m_min[i], lang)}°</span>
-        <span class="range" aria-hidden="true"><i style={`left:${((d.temperature_2m_min[i] - weekMin) / span) * 100}%;right:${100 - ((d.temperature_2m_max[i] - weekMin) / span) * 100}%`}></i></span>
+        <span class="range"><i style={`left:${((d.temperature_2m_min[i] - weekMin) / span) * 100}%;right:${100 - ((d.temperature_2m_max[i] - weekMin) / span) * 100}%`}></i></span>
         <span class="max">{num(d.temperature_2m_max[i], lang)}°</span>
         <span class={d.precipitation_sum[i] > 0 ? 'wet' : 'wet dry'}>
           {d.precipitation_sum[i] > 0 ? `${num(d.precipitation_sum[i], lang, 1)} mm` : '—'}
@@ -71,6 +93,7 @@ const alerts = onTimeline(found ?? [], data.timezone, data.hourly.time, d.time, 
         </span>
         <span class="blow">{compass(d.wind_direction_10m_dominant[i], lang)} {num(d.wind_speed_10m_max[i], lang)} km/h</span>
         {alerts.some((a) => a.days[i]) && <span class="alert-day">⚠ {[...new Set(alerts.filter((a) => a.days[i]).map((a) => a.title))].join(' · ')}</span>}
+        </div>
       </li>
     ))}
   </ol>
