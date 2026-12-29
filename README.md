@@ -1,5 +1,7 @@
 # forecast-web (Calima)
 
+[![e2e](https://github.com/mikim83/forecast-web/actions/workflows/e2e.yml/badge.svg)](https://github.com/mikim83/forecast-web/actions/workflows/e2e.yml)
+
 Previsión del tiempo para cualquier población del mundo — https://forecast.dob-world.com
 
 Astro (SSR) + Preact en modo compatible. Datos de [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, plan gratuito no comercial).
