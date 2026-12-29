@@ -31,6 +31,8 @@ El contenedor escucha en `172.17.0.1:8430`. Delante va nginx con un `server` par
     e2e/run.sh --project=rendimiento    # perfil de carga y presupuestos (KB, LCP, CLS, bloqueo)
     PROD=1 e2e/run.sh --workers=1       # contra la web pública
 
+GitHub Actions ejecuta la misma batería en cada PR (`.github/workflows/e2e.yml`); si falla, guarda las trazas como artefacto.
+
 Usa la imagen oficial de Playwright (Docker), así que no instala nada en el servidor. Con `PROD=1` hace falta `~/.config/forecast/waf.env` (`WAF_TRUSTED=…`, fuera del repo) con la cabecera de la regla WAF de Cloudflare. Los presupuestos están en `e2e/tests/perf.spec.js`.
 
 ## Mantenimiento
