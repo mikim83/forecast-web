@@ -10,7 +10,7 @@ const fontFiles = ['400Regular/SpaceGrotesk_400Regular.ttf', '700Bold/SpaceGrote
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
-const INK = '#1e2d24', SOFT = '#4f6157', HOT = '#a8461a';
+const INK = '#1e2d24', SOFT = '#55604d', HOT = '#a8461a';
 
 function text(x: number, y: number, size: number, value: string, extra = '', fill = INK) {
   return `<text x="${x}" y="${y}" font-size="${size}" font-family="Space Grotesk" fill="${fill}" ${extra}>${esc(value)}</text>`;
@@ -22,12 +22,12 @@ function terrain(temps: number[], top: number, height: number) {
   const pts = temps.map((v, i) => `${(i / (temps.length - 1)) * 1200} ${(top + height - ((v - lo) / span) * height).toFixed(1)}`);
   const ridge = 'M' + pts.join(' L');
   const lines = Array.from({ length: 7 }, (_, k) => `<path d="${ridge}" transform="translate(0 ${(k + 1) * 20})" fill="none" stroke="#7d9a80" stroke-width="1.5"/>`).join('');
-  return `<path d="${ridge} L1200 630 L0 630 Z" fill="#d9e3d6"/>${lines}<path d="${ridge}" fill="none" stroke="${HOT}" stroke-width="6"/>`;
+  return `<path d="${ridge} L1200 630 L0 630 Z" fill="#e3dcbc"/>${lines}<path d="${ridge}" fill="none" stroke="${HOT}" stroke-width="6"/>`;
 }
 
 function page(body: string) {
-  const grid = Array.from({ length: 24 }, (_, i) => `<path d="M${i * 60} 0V630M0 ${i * 60}H1200" stroke="#cbd6ce"/>`).join('');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#f7f9f6"/>${grid}${body}<rect x="14" y="14" width="1172" height="602" fill="none" stroke="${INK}" stroke-width="3"/></svg>`;
+  const grid = Array.from({ length: 24 }, (_, i) => `<path d="M${i * 60} 0V630M0 ${i * 60}H1200" stroke="#d9ccae"/>`).join('');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#f8f2e3"/>${grid}${body}<rect x="14" y="14" width="1172" height="602" fill="none" stroke="${INK}" stroke-width="3"/></svg>`;
   return new Resvg(svg, { font: { fontFiles, loadSystemFonts: false, defaultFontFamily: 'Space Grotesk' } }).render().asPng();
 }
 
@@ -46,7 +46,7 @@ export function cityCard(p: Place, f: Forecast, lang: Lang) {
     + text(60, 320, 180, `${num(c.temperature_2m, lang)}°`, 'font-weight="700" letter-spacing="-8"')
     + text(60, 368, 34, sky(c.weather_code, lang).label)
     + days
-    + `<rect x="900" y="548" width="262" height="48" fill="#f7f9f6"/>`
+    + `<rect x="900" y="548" width="262" height="48" fill="#f8f2e3"/>`
     + text(1140, 582, 30, 'CALIMA', 'font-weight="700" letter-spacing="5" text-anchor="end"'));
 }
 

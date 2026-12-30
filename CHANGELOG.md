@@ -1,5 +1,8 @@
 # Cambios
 
+## 0.7.5 — 2026-12-30
+- Modo claro: fondo arena, la misma paleta que meteo.dob-world.com.
+
 ## 0.7.4 — 2026-12-29
 - Documentación de los ajustes de Cloudflare, GitHub y Search Console, y de las dependencias.
 
