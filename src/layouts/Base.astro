@@ -89,7 +89,7 @@ const others = LANGS.filter((l) => l !== lang);
 <body>
   <div class="sheet">
     <header class="masthead">
-      <a class="brand" href={`/?lang=${lang}`}>{t.brand}</a>
+      <a class="brand" href={`/?lang=${lang}`}><img src="/favicon.svg?v=2" alt="" width="28" height="28" />{t.brand}</a>
       <Search client:idle lang={lang} />
       <nav class="lang" aria-label="Idioma">
         {others.map((l) => <a href={alternates?.[l] ?? `/?lang=${l}`} hreflang={l} lang={l} title={NAME[l]}>{l.toUpperCase()}</a>)}
