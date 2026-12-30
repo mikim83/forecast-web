@@ -1,5 +1,8 @@
 # Cambios
 
+## 0.7.6 — 2026-12-30
+- La primera columna del perfil es "Ahora", con los mismos datos que la cabecera (antes, los de la hora en punto).
+
 ## 0.7.5 — 2026-12-30
 - Modo claro: fondo arena, la misma paleta que meteo.dob-world.com.
 

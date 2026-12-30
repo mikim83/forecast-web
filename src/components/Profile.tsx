@@ -74,7 +74,7 @@ export default function Profile({ hourly: h, lang, alerts = [] }: { hourly: H; l
   return (
     <div className="profile">
       <p className="readout">
-        <strong>{fmt(h.time[sel], lang, { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</strong>
+        <strong>{sel === 0 ? t.now : fmt(h.time[sel], lang, { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</strong>
         <span className="hot">{num(h.temperature_2m[sel], lang, 1)} °C</span>
         <span>{sky(h.weather_code[sel], lang).label}</span>
         <span className="wet">{rainTxt}</span>
@@ -89,7 +89,7 @@ export default function Profile({ hourly: h, lang, alerts = [] }: { hourly: H; l
           <text x="28" y={WINDTOP + 36} className="unit">km/h</text>
         </svg>
         <div className="scroll" tabIndex={0} role="slider" aria-label={t.hours} aria-valuemin={0} aria-valuemax={n - 1} aria-valuenow={sel}
-          aria-valuetext={`${fmt(h.time[sel], lang, { weekday: 'long', hour: '2-digit', minute: '2-digit' })}: ${num(h.temperature_2m[sel], lang, 1)} °C, ${sky(h.weather_code[sel], lang).label}, ${rainTxt}`}
+          aria-valuetext={`${sel === 0 ? t.now : fmt(h.time[sel], lang, { weekday: 'long', hour: '2-digit', minute: '2-digit' })}: ${num(h.temperature_2m[sel], lang, 1)} °C, ${sky(h.weather_code[sel], lang).label}, ${rainTxt}`}
           onKeyDown={onKey}>
           <svg width={W} height={HEIGHT} viewBox={`0 0 ${W} ${HEIGHT}`} onClick={pick} onPointerMove={(e) => e.pointerType === 'mouse' && pick(e)} aria-hidden="true">
           <defs>
@@ -129,7 +129,7 @@ export default function Profile({ hourly: h, lang, alerts = [] }: { hourly: H; l
                 <text x={x(i)} y={y(h.temperature_2m[i]) - 10} className="temp">{num(h.temperature_2m[i], lang)}°</text>
                   <path d="M0 -8 L0 8 M-4 3 L0 8 L4 3" className="arrow" transform={`translate(${x(i)} ${WINDTOP + 14}) rotate(${h.wind_direction_10m[i]})`} />
                   <text x={x(i)} y={WINDTOP + 36} className="mm">{num(h.wind_speed_10m[i], lang)}</text>
-                  <text x={x(i)} y={HEIGHT - 4} className={i === sel ? 'hour on' : 'hour'}>{time.slice(11, 13)}h</text>
+                  <text x={x(i)} y={HEIGHT - 4} className={`hour${i === sel ? ' on' : ''}${i === 0 ? ' now' : ''}`}>{i === 0 ? t.now : `${time.slice(11, 13)}h`}</text>
               </g>
             );
           })}

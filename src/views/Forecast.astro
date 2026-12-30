@@ -20,6 +20,11 @@ const weekMin = Math.min(...d.temperature_2m_min), span = Math.max(...d.temperat
 // En latitudes polares puede no haber salida o puesta de sol
 const clock = (v: unknown) => /T(\d\d:\d\d)/.exec(String(v))?.[1] ?? '—';
 const now = sky(c.weather_code, lang);
+// La primera columna es "ahora": los mismos valores que la cabecera, no los de la hora en punto
+const hourly: any = { ...data.hourly };
+for (const k of ['temperature_2m', 'weather_code', 'wind_speed_10m', 'wind_direction_10m', 'is_day']) {
+  if (c[k] != null) hourly[k] = [c[k], ...hourly[k].slice(1)];
+}
 // Sin id (coordenadas) se comparte la URL que se está viendo
 const shareUrl = place.id ? new URL(placePath(place, lang), Astro.site).href : undefined;
 const found = await warningsFor(place.latitude, place.longitude, place.country_code, lang);
@@ -53,20 +58,20 @@ const alerts = onTimeline(found ?? [], data.timezone, data.hourly.time, d.time, 
 
 <section aria-labelledby="h-hours">
   <h2 id="h-hours">{t.hours}</h2>
-  <Profile client:visible hourly={data.hourly as any} lang={lang} alerts={alerts.filter((a) => a.from >= 0).map(({ from, to, level, title, kind }) => ({ from, to, level, title, kind }))} />
+  <Profile client:visible hourly={hourly} lang={lang} alerts={alerts.filter((a) => a.from >= 0).map(({ from, to, level, title, kind }) => ({ from, to, level, title, kind }))} />
   <div class="sr-only">
     <table>
       <caption>{speech(lang).hourly}</caption>
       <thead><tr>{speech(lang).cols.map((c) => <th scope="col">{c}</th>)}</tr></thead>
       <tbody>
-        {data.hourly.time.map((time, i) => (
+        {hourly.time.map((time, i) => (
           <tr>
-            <th scope="row">{fmt(time, lang, { weekday: 'long', hour: '2-digit', minute: '2-digit' })}</th>
-            <td>{num(data.hourly.temperature_2m[i], lang)} {speech(lang).deg}</td>
-            <td>{sky(data.hourly.weather_code[i], lang).label}</td>
-            <td>{num(data.hourly.precipitation[i], lang, 1)} mm</td>
-            <td>{data.hourly.precipitation_probability[i] ?? 0} %</td>
-            <td>{windFrom(data.hourly.wind_direction_10m[i], lang)}, {num(data.hourly.wind_speed_10m[i], lang)} km/h</td>
+            <th scope="row">{i === 0 ? t.now : fmt(time, lang, { weekday: 'long', hour: '2-digit', minute: '2-digit' })}</th>
+            <td>{num(hourly.temperature_2m[i], lang)} {speech(lang).deg}</td>
+            <td>{sky(hourly.weather_code[i], lang).label}</td>
+            <td>{num(hourly.precipitation[i], lang, 1)} mm</td>
+            <td>{hourly.precipitation_probability[i] ?? 0} %</td>
+            <td>{windFrom(hourly.wind_direction_10m[i], lang)}, {num(hourly.wind_speed_10m[i], lang)} km/h</td>
             <td>{alerts.filter((a) => i >= a.from && i <= a.to).map((a) => a.title).join(', ') || speech(lang).none}</td>
           </tr>
         ))}
