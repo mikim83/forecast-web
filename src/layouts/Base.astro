@@ -79,9 +79,9 @@ const others = LANGS.filter((l) => l !== lang);
       addEventListener('online', refresh);
     }
   </script>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
   <!-- El aviso de instalación puede llegar antes de que cargue el resto: se guarda aquí -->
   <script is:inline>addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.installPrompt = e; dispatchEvent(new Event('installready')); });</script>
   {jsonld && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonld).replace(/</g, '\\u003c')} />}

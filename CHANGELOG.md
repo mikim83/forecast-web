@@ -1,5 +1,8 @@
 # Cambios
 
+## 0.8.1 — 2026-12-30
+- Icono: la línea de arriba en el naranja de meteo.dob-world.com.
+
 ## 0.8.0 — 2026-12-30
 - Pronóstico de humedad hora a hora: fila en el perfil de 48 h, en el texto de la hora elegida, en la tabla accesible y en la versión Markdown.
 
