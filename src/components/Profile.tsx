@@ -2,12 +2,12 @@ import { useId, useState } from 'react';
 import Icon from './Icon';
 import { T, sky, compass, num, fmt, type Lang } from '../lib/i18n';
 
-type H = { time: string[]; temperature_2m: number[]; precipitation: number[]; precipitation_probability: number[]; weather_code: number[]; wind_speed_10m: number[]; wind_direction_10m: number[]; is_day: number[] };
+type H = { time: string[]; temperature_2m: number[]; relative_humidity_2m: number[]; precipitation: number[]; precipitation_probability: number[]; weather_code: number[]; wind_speed_10m: number[]; wind_direction_10m: number[]; is_day: number[] };
 
 // Código WMO que da nombre a cada símbolo en la leyenda
 const LEGEND: Record<string, number> = { clear: 0, partly: 2, cloud: 3, fog: 45, drizzle: 51, rain: 61, snow: 71, storm: 95 };
 
-const STEP = 32, RELIEF = 190, WIND = 44, SKY = 26, PROB = 20, LANE = 18;
+const STEP = 32, RELIEF = 190, WIND = 44, SKY = 26, HUM = 20, PROB = 20, LANE = 18;
 const RANK = { yellow: 1, orange: 2, red: 3 };
 
 type Alert = { from: number; to: number; level: 'yellow' | 'orange' | 'red'; title: string; kind: string };
@@ -31,9 +31,9 @@ export default function Profile({ hourly: h, lang, alerts = [] }: { hourly: H; l
   const id = useId().replace(/:/g, '');
   // Sin lluvia prevista, la franja de lluvia desaparece
   const RAIN = h.precipitation.some((p) => p > 0) ? 60 : 8;
-  const W = n * STEP, HEIGHT = BASE + SKY + PROB + RAIN + WIND + 26;
-  // Orden bajo el relieve: cielo, probabilidad, cantidad de lluvia, viento y hora
-  const PROBTOP = BASE + SKY, RAINTOP = PROBTOP + PROB, WINDTOP = RAINTOP + RAIN;
+  const W = n * STEP, HEIGHT = BASE + SKY + HUM + PROB + RAIN + WIND + 26;
+  // Orden bajo el relieve: cielo, humedad, probabilidad, cantidad de lluvia, viento y hora
+  const HUMTOP = BASE + SKY, PROBTOP = HUMTOP + HUM, RAINTOP = PROBTOP + PROB, WINDTOP = RAINTOP + RAIN;
   const lo = Math.floor(Math.min(...h.temperature_2m) / 2) * 2 - 4;
   const hi = Math.ceil(Math.max(...h.temperature_2m) / 2) * 2 + 1;
   const x = (i: number) => i * STEP + STEP / 2;
@@ -77,6 +77,7 @@ export default function Profile({ hourly: h, lang, alerts = [] }: { hourly: H; l
         <strong>{sel === 0 ? t.now : fmt(h.time[sel], lang, { weekday: 'short', hour: '2-digit', minute: '2-digit' })}</strong>
         <span className="hot">{num(h.temperature_2m[sel], lang, 1)} °C</span>
         <span>{sky(h.weather_code[sel], lang).label}</span>
+        {h.relative_humidity_2m[sel] != null && <span>{t.humidity.toLowerCase()} {h.relative_humidity_2m[sel]} %</span>}
         <span className="wet">{rainTxt}</span>
         <span>{compass(h.wind_direction_10m[sel], lang)} {num(h.wind_speed_10m[sel], lang)} km/h</span>
         {bands.filter((b) => sel >= b.from && sel <= b.to).map((b) => <span key={b.title} className={`alert-text ${b.level}`}>⚠ {b.title}</span>)}
@@ -84,6 +85,7 @@ export default function Profile({ hourly: h, lang, alerts = [] }: { hourly: H; l
       <div className="chart">
         <svg className="axis" width="30" height={HEIGHT} aria-hidden="true">
           {levels.map((v) => <text key={v} x="26" y={y(v) + 4}>{v}°</text>)}
+          <text x="28" y={HUMTOP + 14} className="unit">hum.</text>
           <text x="26" y={PROBTOP + 15} className="wet unit">%</text>
           {RAIN > 8 && <text x="26" y={RAINTOP + 14} className="wet unit">mm</text>}
           <text x="28" y={WINDTOP + 36} className="unit">km/h</text>
@@ -123,6 +125,7 @@ export default function Profile({ hourly: h, lang, alerts = [] }: { hourly: H; l
                   <title>{sky(h.weather_code[i], lang).label}</title>
                   <Icon name={icons[i]} size={22} />
                 </g>
+                {h.relative_humidity_2m[i] != null && <text x={x(i)} y={HUMTOP + 14} className="hum">{h.relative_humidity_2m[i]}%</text>}
                 {h.precipitation_probability[i] != null && <text x={x(i)} y={PROBTOP + 15} className={h.precipitation_probability[i] > 0 ? 'prob' : 'prob none'}>{h.precipitation_probability[i]}%</text>}
                 {rain > 0 && <rect x={x(i) - 8} y={RAINTOP + 1} width="16" height={Math.max(2, rh)} className="drop" />}
                 {rain > 0 && <text x={x(i)} y={RAINTOP + rh + 14} className="mm">{num(rain, lang, 1)}</text>}

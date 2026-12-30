@@ -94,7 +94,7 @@ export async function forecast(lat: number, lon: number, country?: string): Prom
   const q = new URLSearchParams({
     latitude: lat.toFixed(2), longitude: lon.toFixed(2), timezone: 'auto', forecast_days: '7', forecast_hours: '48',
     current: 'temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,is_day',
-    hourly: 'temperature_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_direction_10m,is_day',
+    hourly: 'temperature_2m,relative_humidity_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_direction_10m,is_day',
     daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant,sunrise,sunset,uv_index_max',
   });
   const base = cached<Forecast>(`https://api.open-meteo.com/v1/forecast?${q}`, 15 * 60_000);

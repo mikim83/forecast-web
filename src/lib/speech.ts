@@ -12,9 +12,9 @@ const WIND = {
 export const windFrom = (deg: number, lang: Lang) => WIND[lang][((Math.round(deg / 45) % 8) + 8) % 8];
 
 const S = {
-  ca: { min: 'mínima', max: 'màxima', deg: 'graus', dry: 'sense pluja', rain: (v: string) => `${v} mil·límetres de pluja`, prob: (v: number) => `probabilitat de pluja ${v} %`, wind: (d: string, v: string) => `vent ${d} fins a ${v} quilòmetres per hora`, hourly: 'Previsió hora per hora', cols: ['Hora', 'Temperatura', 'Cel', 'Pluja', 'Probabilitat de pluja', 'Vent', 'Avisos'], none: 'cap' },
-  es: { min: 'mínima', max: 'máxima', deg: 'grados', dry: 'sin lluvia', rain: (v: string) => `${v} milímetros de lluvia`, prob: (v: number) => `probabilidad de lluvia ${v} %`, wind: (d: string, v: string) => `viento ${d} hasta ${v} kilómetros por hora`, hourly: 'Previsión hora por hora', cols: ['Hora', 'Temperatura', 'Cielo', 'Lluvia', 'Probabilidad de lluvia', 'Viento', 'Avisos'], none: 'ninguno' },
-  en: { min: 'low', max: 'high', deg: 'degrees', dry: 'no rain', rain: (v: string) => `${v} millimetres of rain`, prob: (v: number) => `${v} % chance of rain`, wind: (d: string, v: string) => `${d} wind up to ${v} kilometres per hour`, hourly: 'Hour-by-hour forecast', cols: ['Time', 'Temperature', 'Sky', 'Rain', 'Chance of rain', 'Wind', 'Warnings'], none: 'none' },
+  ca: { min: 'mínima', max: 'màxima', deg: 'graus', dry: 'sense pluja', rain: (v: string) => `${v} mil·límetres de pluja`, prob: (v: number) => `probabilitat de pluja ${v} %`, wind: (d: string, v: string) => `vent ${d} fins a ${v} quilòmetres per hora`, hourly: 'Previsió hora per hora', cols: ['Hora', 'Temperatura', 'Cel', 'Humitat', 'Pluja', 'Probabilitat de pluja', 'Vent', 'Avisos'], none: 'cap' },
+  es: { min: 'mínima', max: 'máxima', deg: 'grados', dry: 'sin lluvia', rain: (v: string) => `${v} milímetros de lluvia`, prob: (v: number) => `probabilidad de lluvia ${v} %`, wind: (d: string, v: string) => `viento ${d} hasta ${v} kilómetros por hora`, hourly: 'Previsión hora por hora', cols: ['Hora', 'Temperatura', 'Cielo', 'Humedad', 'Lluvia', 'Probabilidad de lluvia', 'Viento', 'Avisos'], none: 'ninguno' },
+  en: { min: 'low', max: 'high', deg: 'degrees', dry: 'no rain', rain: (v: string) => `${v} millimetres of rain`, prob: (v: number) => `${v} % chance of rain`, wind: (d: string, v: string) => `${d} wind up to ${v} kilometres per hour`, hourly: 'Hour-by-hour forecast', cols: ['Time', 'Temperature', 'Sky', 'Humidity', 'Rain', 'Chance of rain', 'Wind', 'Warnings'], none: 'none' },
 };
 export const speech = (lang: Lang) => S[lang];
 

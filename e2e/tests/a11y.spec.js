@@ -36,7 +36,7 @@ test('las 48 horas están en una tabla con encabezados', async ({ page }) => {
   await open(page, BCN);
   const table = page.getByRole('table', { name: 'Previsión hora por hora' });
   await expect(table.locator('tbody tr')).toHaveCount(48);
-  await expect(table.getByRole('columnheader')).toHaveCount(7);
+  await expect(table.getByRole('columnheader')).toHaveCount(8);
   await expect(table.locator('tbody tr').first()).toContainText(/grados.*km\/h/s);
 });
 
