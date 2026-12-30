@@ -138,3 +138,12 @@ test('el perfil rotula las 48 horas y marca la columna elegida', async ({ page }
   await expect(page.locator('.profile .column')).toHaveAttribute('x', '32');
   await expect(page.locator('.profile .hour.on')).toHaveCount(1);
 });
+
+test('la primera columna del perfil es "Ahora" y coincide con la cabecera', async ({ page }) => {
+  await open(page, BCN);
+  await page.locator('.profile').scrollIntoViewIfNeeded();
+  await expect(page.locator('.profile .hour').first()).toHaveText('Ahora');
+  await expect(page.locator('.profile .readout strong')).toHaveText('Ahora');
+  const big = await page.locator('.now .big').textContent();
+  await expect(page.locator('.profile .temp').first()).toHaveText(big.replace('C', ''));
+});
