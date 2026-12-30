@@ -1,5 +1,8 @@
 # Cambios
 
+## 0.8.0 — 2026-12-30
+- Pronóstico de humedad hora a hora: fila en el perfil de 48 h, en el texto de la hora elegida, en la tabla accesible y en la versión Markdown.
+
 ## 0.7.6 — 2026-12-30
 - La primera columna del perfil es "Ahora", con los mismos datos que la cabecera (antes, los de la hora en punto).
 

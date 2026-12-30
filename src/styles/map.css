@@ -67,6 +67,7 @@ dd { font-weight: 700; }
 .week .wet, .week .blow { text-align: right; }
 .week .dry { color: var(--soft); }
 .week .wet small { display: block; font-size: .85em; white-space: nowrap; }
+.profile .hum { fill: var(--ink); text-anchor: middle; font-size: 10px; }
 .profile .prob { fill: var(--wet); text-anchor: middle; font-size: 10px; }
 .profile .prob.none { fill: var(--soft); opacity: .6; }
 .profile .axis text.wet { fill: var(--wet); }

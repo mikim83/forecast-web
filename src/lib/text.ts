@@ -33,7 +33,7 @@ export function markdown(p: Place, f: Forecast, lang: Lang) {
     `${t.localTime}: ${f.current.time}`, '', summary(p, f, lang), ''];
   const week = [`## ${t.week}`, '', `| Date | Sky | Min °C | Max °C | ${t.rain} mm | ${t.wind} km/h |`, '|---|---|---|---|---|---|',
     ...d.time.map((x, i) => `| ${x} | ${sky(d.weather_code[i], lang).label} | ${d.temperature_2m_min[i]} | ${d.temperature_2m_max[i]} | ${d.precipitation_sum[i]} | ${d.wind_speed_10m_max[i]} |`)];
-  const hours = ['', `## ${t.hours}`, '', `| Time | °C | ${t.rain} mm | % | ${t.wind} km/h |`, '|---|---|---|---|---|',
-    ...h.time.map((x, i) => `| ${x} | ${h.temperature_2m[i]} | ${h.precipitation[i]} | ${h.precipitation_probability[i] ?? '-'} | ${h.wind_speed_10m[i]} |`)];
+  const hours = ['', `## ${t.hours}`, '', `| Time | °C | ${t.humidity} % | ${t.rain} mm | % | ${t.wind} km/h |`, '|---|---|---|---|---|---|',
+    ...h.time.map((x, i) => `| ${x} | ${h.temperature_2m[i]} | ${h.relative_humidity_2m[i] ?? '-'} | ${h.precipitation[i]} | ${h.precipitation_probability[i] ?? '-'} | ${h.wind_speed_10m[i]} |`)];
   return [...head, ...week, ...hours, '', `${t.source}: Open-Meteo.com (CC BY 4.0)`, ''].join('\n');
 }

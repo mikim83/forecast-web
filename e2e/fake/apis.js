@@ -42,7 +42,7 @@ function forecast(q) {
     if (name.startsWith('wind_direction')) return (i * 25) % 360;
     if (name === 'is_day') return i % 24 >= 7 && i % 24 < 19 ? 1 : 0;
     if (name === 'pressure_msl') return 1018;
-    if (name === 'relative_humidity_2m') return 70;
+    if (name === 'relative_humidity_2m') return 70 + (i % 20);
     return 6 + (i % 5);
   };
   const series = (section, times) => Object.fromEntries((q.get(section) ?? '').split(',').filter(Boolean).map((name) => [name,
