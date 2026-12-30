@@ -7,13 +7,13 @@ const L = {
   en: { share: 'Share forecast', copied: 'Link copied', fail: 'Copy this link:' },
 };
 
-export default function Share({ lang, url, title, text }: { lang: Lang; url?: string; title: string; text: string }) {
+export default function Share({ lang, url, name }: { lang: Lang; url?: string; name: string }) {
   const [status, setStatus] = useState('');
   const t = L[lang];
   const share = async () => {
     const link = url ?? location.href;
     try {
-      if (navigator.share) await navigator.share({ title, text, url: link });
+      if (navigator.share) await navigator.share({ title: name, text: name, url: link });
       else { await navigator.clipboard.writeText(link); setStatus(t.copied); }
     } catch (e) {
       if ((e as Error).name !== 'AbortError') setStatus(`${t.fail} ${link}`);

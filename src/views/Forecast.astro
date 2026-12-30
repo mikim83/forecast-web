@@ -53,7 +53,7 @@ const alerts = onTimeline(found ?? [], data.timezone, data.hourly.time, d.time, 
     </dl>
   </div>
   <p class="summary">{summary(place, data, lang)}</p>
-  <Share client:visible lang={lang} url={shareUrl} title={t.title(place.name)} text={summary(place, data, lang)} />
+  <Share client:visible lang={lang} url={shareUrl} name={place.name || 'Calima'} />
 </section>
 
 <section aria-labelledby="h-hours">

@@ -110,6 +110,8 @@ test('compartir usa la hoja nativa con la URL canónica', async ({ page }) => {
   await expect(page.locator('astro-island[ssr]:has(.share)')).toHaveCount(0);
   await page.locator('.share button').click();
   expect((await page.evaluate(() => window.shared)).url).toMatch(/\/es\/tiempo\/barcelona-3128760$/);
+  // Solo el nombre de la ciudad y el enlace, sin resumen del pronóstico
+  expect((await page.evaluate(() => window.shared)).text).toBe('Barcelona');
 });
 
 test('el nombre que llega por la URL se escapa', async ({ page }) => {

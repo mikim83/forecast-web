@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.8.2 — 2026-12-30
+- El icono, junto al nombre en la cabecera.
+- Al compartir se envía solo el nombre de la ciudad y el enlace, sin el resumen del pronóstico.
+
 ## 0.8.1 — 2026-12-30
 - Icono: la línea de arriba en el naranja de meteo.dob-world.com.
 
