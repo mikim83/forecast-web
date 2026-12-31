@@ -12,4 +12,5 @@
     <string name="use_location">Seguir mi ubicación</string>
     <string name="location_why">El widget cambia de ciudad cuando te mueves. Elige «Permitir siempre» para que pueda hacerlo en segundo plano. Tus coordenadas no se envían a Calima.</string>
     <string name="no_location">No se puede saber dónde estás</string>
+    <string name="only_in_use">Añadido, pero sin «Permitir siempre» el widget no cambiará de ciudad con la app cerrada.</string>
 </resources>

@@ -31,6 +31,10 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         widget = getIntent().getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
+        if (state != null) {
+            wantsFollow = state.getBoolean("wantsFollow");
+            askedAlways = state.getBoolean("askedAlways");
+        }
         // Si se sale sin elegir, el lanzador no añade el widget
         setResult(RESULT_CANCELED);
 
@@ -74,6 +78,13 @@ public class MainActivity extends Activity {
         scroll.setFitsSystemWindows(true);
         scroll.addView(page);
         setContentView(scroll);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putBoolean("wantsFollow", wantsFollow);
+        state.putBoolean("askedAlways", askedAlways);
     }
 
     /** Primero el permiso de ubicación y después, aparte (así lo exige Android), el de "permitir siempre". */
@@ -165,7 +176,7 @@ public class MainActivity extends Activity {
             new Thread(() -> {
                 long found = Here.city(getApplicationContext());
                 runOnUiThread(() -> {
-                    status.setText(found == 0 ? R.string.no_location : R.string.added);
+                    status.setText(found == 0 ? R.string.no_location : Here.allowedAlways(this) ? R.string.added : R.string.only_in_use);
                     if (found != 0) pin(manager);
                 });
             }).start();

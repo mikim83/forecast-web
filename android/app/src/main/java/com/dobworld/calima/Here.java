@@ -66,13 +66,18 @@ final class Here {
         LocationManager manager = context.getSystemService(LocationManager.class);
         Location best = null;
         for (String provider : manager.getProviders(true)) {
-            Location l = manager.getLastKnownLocation(provider);
-            if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+            try {
+                Location l = manager.getLastKnownLocation(provider);
+                if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+            } catch (SecurityException e) {
+                // algunos proveedores exigen la ubicación precisa: se prueban los demás
+            }
         }
         // Una posición de hace menos de 20 minutos vale; si no, se pide una nueva
         if (best != null && System.currentTimeMillis() - best.getTime() < 20 * 60_000L) return best;
         if (Build.VERSION.SDK_INT >= 30) {
-            String provider = manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) ? LocationManager.NETWORK_PROVIDER : LocationManager.GPS_PROVIDER;
+            String provider = Build.VERSION.SDK_INT >= 31 && manager.isProviderEnabled(LocationManager.FUSED_PROVIDER) ? LocationManager.FUSED_PROVIDER
+                    : manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) ? LocationManager.NETWORK_PROVIDER : LocationManager.GPS_PROVIDER;
             AtomicReference<Location> fresh = new AtomicReference<>();
             CountDownLatch done = new CountDownLatch(1);
             CancellationSignal cancel = new CancellationSignal();
@@ -85,6 +90,7 @@ final class Here {
 
     @SuppressWarnings("deprecation")
     private static long lookup(Context context, Location at) throws Exception {
+        if (!Geocoder.isPresent()) return 0;
         List<Address> list = new Geocoder(context).getFromLocation(at.getLatitude(), at.getLongitude(), 1);
         if (list == null || list.isEmpty()) return 0;
         Address a = list.get(0);
@@ -96,6 +102,7 @@ final class Here {
             float nearest = NEAR; // hay muchos pueblos con el mismo nombre
             for (int i = 0; found != null && i < found.length(); i++) {
                 JSONObject c = found.getJSONObject(i);
+                if (a.getCountryCode() != null && !a.getCountryCode().equalsIgnoreCase(c.optString("country_code"))) continue;
                 float[] d = new float[1];
                 Location.distanceBetween(at.getLatitude(), at.getLongitude(), c.getDouble("latitude"), c.getDouble("longitude"), d);
                 if (d[0] < nearest) {

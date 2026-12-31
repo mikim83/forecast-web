@@ -11,6 +11,7 @@ import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.SizeF;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -20,6 +21,10 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
@@ -29,7 +34,8 @@ public class CalimaWidget extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
-        refresh(context, ids.clone());
+        for (int id : ids) render(context, manager, id, false);
+        CalimaJob.schedule(context);
     }
 
     @Override
@@ -44,20 +50,6 @@ public class CalimaWidget extends AppWidgetProvider {
         e.apply();
     }
 
-    /** Pide la previsión fuera del hilo principal y repinta, con o sin éxito. */
-    private void refresh(Context context, int[] ids) {
-        final PendingResult pending = goAsync();
-        final Context app = context.getApplicationContext();
-        new Thread(() -> {
-            try {
-                AppWidgetManager manager = AppWidgetManager.getInstance(app);
-                for (int id : ids) update(app, manager, id);
-            } finally {
-                pending.finish();
-            }
-        }).start();
-    }
-
     /** Descarga y pinta un widget. No llamar desde el hilo principal. */
     static void update(Context context, AppWidgetManager manager, int id) {
         long city = Calima.cityOf(context, id);
@@ -66,7 +58,12 @@ public class CalimaWidget extends AppWidgetProvider {
         if (city != 0) {
             try {
                 String json = Calima.get(Calima.WEB + "/api/forecast/" + city + ".json?lang=" + Calima.lang());
-                new JSONObject(json).getJSONObject("current"); // no se guarda una respuesta que no sirve
+                JSONObject data = new JSONObject(json); // no se guarda una respuesta incompleta
+                data.getJSONObject("current");
+                data.getJSONObject("hourly").getJSONArray("time");
+                data.getJSONObject("daily");
+                data.getJSONObject("place").getString("name");
+                data.getLong("utc_offset_seconds");
                 Calima.prefs(context).edit().putString("json." + id, json).putLong("at." + id, System.currentTimeMillis()).apply();
             } catch (Exception e) {
                 failed = true;
@@ -76,17 +73,50 @@ public class CalimaWidget extends AppWidgetProvider {
     }
 
     private static void render(Context context, AppWidgetManager manager, int id, boolean failed) {
+        Bundle options = manager.getAppWidgetOptions(id);
+        if (Build.VERSION.SDK_INT >= 31) {
+            @SuppressWarnings("deprecation")
+            ArrayList<SizeF> sizes = options.getParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES);
+            if (sizes != null && !sizes.isEmpty()) {
+                manager.updateAppWidget(id, bySize(context, id, sizes, failed));
+                return;
+            }
+        }
+        boolean portrait = context.getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
+        int width = options.getInt(portrait ? AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH : AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH);
+        int height = options.getInt(portrait ? AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT : AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT);
+        manager.updateAppWidget(id, build(context, id, width > 0 ? width : 320, height > 0 ? height : 150, failed));
+    }
+
+    @TargetApi(31)
+    private static RemoteViews bySize(Context context, int id, List<SizeF> sizes, boolean failed) {
+        Map<SizeF, RemoteViews> all = new HashMap<>();
+        for (SizeF s : sizes) all.put(s, build(context, id, s.getWidth(), s.getHeight(), failed));
+        return new RemoteViews(all);
+    }
+
+    private static RemoteViews build(Context context, int id, float width, float height, boolean failed) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget);
-        fit(context, views, manager.getAppWidgetOptions(id));
+        int columns = Math.max(3, Math.min(6, (int) (width / 55)));
+        boolean tall = height >= 110;
+        fit(context, views, width, height, tall);
 
         long city = Calima.cityOf(context, id);
         boolean follows = city == Here.FOLLOW;
         if (follows) city = Calima.prefs(context).getLong("here.city", 0);
         String json = Calima.prefs(context).getString("json." + id, null);
         long at = Calima.prefs(context).getLong("at." + id, 0);
+        long shown = city;
+        if (json != null) {
+            try {
+                shown = new JSONObject(json).getJSONObject("place").getLong("id");
+            } catch (JSONException e) {
+                json = null;
+            }
+        }
         Intent open = city == 0
                 ? new Intent(context, MainActivity.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
-                : new Intent(Intent.ACTION_VIEW, Uri.parse(Calima.WEB + "/" + Calima.lang() + "/" + kind() + "/x-" + city));
+                : new Intent(Intent.ACTION_VIEW, Uri.parse(Calima.WEB + "/" + Calima.lang() + "/" + kind() + "/x-" + shown));
         views.setOnClickPendingIntent(android.R.id.background,
                 PendingIntent.getActivity(context, id, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         // Tocar la hora de actualización vuelve a pedir los datos
@@ -95,6 +125,8 @@ public class CalimaWidget extends AppWidgetProvider {
         views.setOnClickPendingIntent(R.id.updated,
                 PendingIntent.getBroadcast(context, id, again, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
+        boolean data = city != 0 && json != null;
+        views.setViewVisibility(R.id.hours, tall && data ? View.VISIBLE : View.GONE);
         if (city == 0) {
             views.setTextViewText(R.id.condition, context.getString(follows ? R.string.no_location : R.string.tap_to_choose));
         } else if (json == null) {
@@ -102,25 +134,22 @@ public class CalimaWidget extends AppWidgetProvider {
             views.setTextViewText(R.id.updated, "↻");
         } else {
             try {
-                fill(context, views, new JSONObject(json), at, follows);
+                fill(context, views, new JSONObject(json), at, follows, columns);
+                // Sin «permitir siempre», la posición no se renueva con la app cerrada
+                if (follows && !Here.allowedAlways(context)) views.setTextViewText(R.id.updated, "⚠ ↻");
             } catch (JSONException e) {
                 views.setTextViewText(R.id.condition, context.getString(R.string.offline));
             }
         }
-        manager.updateAppWidget(id, views);
+        return views;
     }
 
-    /** Ajusta letra e iconos al tamaño que tiene el widget, para no dejar huecos ni cortar texto. */
-    private static void fit(Context context, RemoteViews views, Bundle options) {
-        boolean portrait = context.getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
-        int width = options.getInt(portrait ? AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH : AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 320);
-        int height = options.getInt(portrait ? AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT : AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 150);
-        boolean hours = height >= 110;
-        views.setViewVisibility(R.id.hours, hours ? View.VISIBLE : View.GONE);
-        // Medida de referencia: 320 x 150 dp (o x 90 sin las horas); manda el lado más justo
-        float scale = Math.min(width / 320f, height / (hours ? 150f : 90f));
+    /** Ajusta letra e iconos al tamaño, para no dejar huecos ni cortar texto. */
+    private static void fit(Context context, RemoteViews views, float width, float height, boolean tall) {
+        // Con letra 1x el contenido pide unos 270 dp de ancho y 137 de alto (68 sin las horas), más márgenes
+        float scale = Math.min(width / 270f, (height - 28) / (tall ? 137f : 68f));
         float font = context.getResources().getConfiguration().fontScale;
-        scale = Math.max(0.75f, Math.min(1.55f, scale)) / Math.max(1f, font * 0.9f);
+        scale = Math.max(0.65f, Math.min(1.9f, scale)) / Math.max(1f, font);
 
         size(views, scale, 15, R.id.city);
         size(views, scale, 12, R.id.updated);
@@ -147,7 +176,7 @@ public class CalimaWidget extends AppWidgetProvider {
         }
     }
 
-    private static void fill(Context context, RemoteViews views, JSONObject data, long at, boolean follows) throws JSONException {
+    private static void fill(Context context, RemoteViews views, JSONObject data, long at, boolean follows, int columns) throws JSONException {
         JSONObject now = data.getJSONObject("current"), hourly = data.getJSONObject("hourly"), daily = data.getJSONObject("daily");
         boolean stale = System.currentTimeMillis() - at > STALE;
         String when = new SimpleDateFormat("HH:mm", Locale.ROOT).format(new Date(at));
@@ -171,7 +200,9 @@ public class CalimaWidget extends AppWidgetProvider {
         int[][] cells = {
                 {R.id.h0_time, R.id.h0_icon, R.id.h0_temp}, {R.id.h1_time, R.id.h1_icon, R.id.h1_temp}, {R.id.h2_time, R.id.h2_icon, R.id.h2_temp},
                 {R.id.h3_time, R.id.h3_icon, R.id.h3_temp}, {R.id.h4_time, R.id.h4_icon, R.id.h4_temp}, {R.id.h5_time, R.id.h5_icon, R.id.h5_temp}};
-        for (int k = 0; k < cells.length; k++) {
+        int[] column = {R.id.c0, R.id.c1, R.id.c2, R.id.c3, R.id.c4, R.id.c5};
+        for (int k = 0; k < column.length; k++) views.setViewVisibility(column[k], k < columns ? View.VISIBLE : View.GONE);
+        for (int k = 0; k < columns; k++) {
             int i = first + k;
             if (i >= time.length()) break;
             views.setTextViewText(cells[k][0], time.getString(i).substring(11, 13) + "h");
