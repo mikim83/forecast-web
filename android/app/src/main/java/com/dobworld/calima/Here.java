@@ -82,7 +82,7 @@ final class Here {
             CountDownLatch done = new CountDownLatch(1);
             CancellationSignal cancel = new CancellationSignal();
             manager.getCurrentLocation(provider, cancel, Runnable::run, l -> { fresh.set(l); done.countDown(); });
-            if (!done.await(4, TimeUnit.SECONDS)) cancel.cancel();
+            if (!done.await(10, TimeUnit.SECONDS)) cancel.cancel();
             if (fresh.get() != null) return fresh.get();
         }
         return best;
