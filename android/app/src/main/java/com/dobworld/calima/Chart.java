@@ -90,7 +90,7 @@ final class Chart {
         float s = Math.max(0.8f, Math.min(1.35f, scale));
         float label = 10 * s, icon = 16 * s, value = 12 * s;
         // Columnas con texto: cada 3 horas, o más separadas si no caben
-        int every = width / 8 >= 34 * s ? 3 : width / 6 >= 34 * s ? 4 : 6;
+        int every = width / 8 >= 30 * s ? 3 : width / 6 >= 30 * s ? 4 : 6;
         float margin = 15 * s * dp;
         float headH = (label + icon + 5) * dp;
         float top = headH + (value + 5) * dp, bottom = h - 3 * dp;

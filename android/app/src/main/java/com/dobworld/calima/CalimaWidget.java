@@ -100,7 +100,7 @@ public class CalimaWidget extends AppWidgetProvider {
         boolean tall = height >= 130;
         float scale = fit(context, views, width, height, tall);
         // Lo que queda para la gráfica tras la cabecera y el tiempo actual
-        float chartWidth = width - 28, chartHeight = height - 32 - 75 * scale * Math.max(1f, context.getResources().getConfiguration().fontScale);
+        float chartWidth = width - 28, chartHeight = height - 32 - 68 * scale * Math.max(1f, context.getResources().getConfiguration().fontScale);
 
         long city = Calima.cityOf(context, id);
         boolean follows = city == Here.FOLLOW;
