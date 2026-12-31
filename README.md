@@ -21,6 +21,7 @@ Astro (SSR) + Preact en modo compatible. Datos de [Open-Meteo](https://open-mete
 - [Arquitectura](docs/ARQUITECTURA.md): cómo funciona, caché, modelos, avisos y mapa del código
 - [Operación](docs/OPERACION.md): despliegue, configuración, nginx, problemas habituales y versiones
 - [Pruebas](docs/PRUEBAS.md): Playwright, APIs simuladas y GitHub Actions
+- [Widget de Android](android/README.md): instalación y publicación del APK
 - [Cambios](CHANGELOG.md)
 
 ## Despliegue

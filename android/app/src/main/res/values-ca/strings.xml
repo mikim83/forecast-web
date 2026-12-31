@@ -1,0 +1,12 @@
+<resources>
+    <string name="widget_description">El temps ara i les pròximes hores, de Calima</string>
+    <string name="search_hint">Cerca una ciutat</string>
+    <string name="search">Cerca</string>
+    <string name="intro">Cerca la teva ciutat i toca-la per afegir el widget a la pantalla d\'inici.</string>
+    <string name="no_results">No s\'ha trobat la ciutat</string>
+    <string name="offline">Sense connexió</string>
+    <string name="added">Ciutat desada. Si no apareix el widget, mantén premuda la pantalla d\'inici → Widgets → Calima.</string>
+    <string name="stale">desactualitzat</string>
+    <string name="loading">Carregant…</string>
+    <string name="tap_to_choose">Toca per triar ciutat</string>
+</resources>

@@ -1,0 +1,31 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.dobworld.calima'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.dobworld.calima'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '0.1.0'
+    }
+
+    // La clave de firma vive fuera del repositorio
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('KEYSTORE') ?: '/keys/release.jks')
+            storePassword System.getenv('KEYSTORE_PASSWORD')
+            keyAlias 'calima'
+            keyPassword System.getenv('KEYSTORE_PASSWORD')
+        }
+    }
+    buildTypes {
+        release { signingConfig signingConfigs.release }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
