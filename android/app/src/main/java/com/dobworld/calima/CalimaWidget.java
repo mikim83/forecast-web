@@ -97,9 +97,10 @@ public class CalimaWidget extends AppWidgetProvider {
 
     private static RemoteViews build(Context context, int id, float width, float height, boolean failed) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget);
-        int columns = Math.max(3, Math.min(6, (int) (width / 55)));
-        boolean tall = height >= 110;
-        fit(context, views, width, height, tall);
+        boolean tall = height >= 130;
+        float scale = fit(context, views, width, height, tall);
+        // Lo que queda para la gráfica tras la cabecera y el tiempo actual
+        float chartWidth = width - 28, chartHeight = height - 32 - 75 * scale * Math.max(1f, context.getResources().getConfiguration().fontScale);
 
         long city = Calima.cityOf(context, id);
         boolean follows = city == Here.FOLLOW;
@@ -126,7 +127,7 @@ public class CalimaWidget extends AppWidgetProvider {
                 PendingIntent.getBroadcast(context, id, again, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
         boolean data = city != 0 && json != null;
-        views.setViewVisibility(R.id.hours, tall && data ? View.VISIBLE : View.GONE);
+        views.setViewVisibility(R.id.chart, tall && data ? View.VISIBLE : View.GONE);
         if (city == 0) {
             views.setTextViewText(R.id.condition, context.getString(follows ? R.string.no_location : R.string.tap_to_choose));
         } else if (json == null) {
@@ -134,7 +135,7 @@ public class CalimaWidget extends AppWidgetProvider {
             views.setTextViewText(R.id.updated, "↻");
         } else {
             try {
-                fill(context, views, new JSONObject(json), at, follows, columns);
+                fill(context, views, new JSONObject(json), at, follows, tall ? chartWidth : 0, chartHeight, scale);
                 // Sin «permitir siempre», la posición no se renueva con la app cerrada
                 if (follows && !Here.allowedAlways(context)) views.setTextViewText(R.id.updated, "⚠ ↻");
             } catch (JSONException e) {
@@ -144,24 +145,20 @@ public class CalimaWidget extends AppWidgetProvider {
         return views;
     }
 
-    /** Ajusta letra e iconos al tamaño, para no dejar huecos ni cortar texto. */
-    private static void fit(Context context, RemoteViews views, float width, float height, boolean tall) {
-        // Con letra 1x el contenido pide unos 270 dp de ancho y 137 de alto (68 sin las horas), más márgenes
-        float scale = Math.min(width / 270f, (height - 28) / (tall ? 137f : 68f));
+    /** Ajusta letra e icono al tamaño, para no dejar huecos ni cortar texto. Devuelve la escala aplicada. */
+    private static float fit(Context context, RemoteViews views, float width, float height, boolean tall) {
+        // Con letra 1x la parte de arriba pide unos 290 dp de ancho; con gráfica, 160 de alto (68 sin ella), más márgenes
+        float scale = Math.min(width / 290f, (height - 28) / (tall ? 160f : 68f));
         float font = context.getResources().getConfiguration().fontScale;
-        scale = Math.max(0.65f, Math.min(1.9f, scale)) / Math.max(1f, font);
+        scale = Math.max(0.65f, Math.min(1.7f, scale)) / Math.max(1f, font);
 
         size(views, scale, 13, R.id.city);
         size(views, scale, 12, R.id.updated);
         size(views, scale, 44, R.id.temp);
         size(views, scale, 16, R.id.condition);
         size(views, scale, 15, R.id.max, R.id.min, R.id.extra);
-        size(views, scale, 12, R.id.h0_time, R.id.h1_time, R.id.h2_time, R.id.h3_time, R.id.h4_time, R.id.h5_time);
-        size(views, scale, 15, R.id.h0_temp, R.id.h1_temp, R.id.h2_temp, R.id.h3_temp, R.id.h4_temp, R.id.h5_temp);
-        if (Build.VERSION.SDK_INT >= 31) {
-            square(views, 40 * scale, R.id.icon);
-            square(views, 26 * scale, R.id.h0_icon, R.id.h1_icon, R.id.h2_icon, R.id.h3_icon, R.id.h4_icon, R.id.h5_icon);
-        }
+        if (Build.VERSION.SDK_INT >= 31) square(views, 40 * scale, R.id.icon);
+        return scale;
     }
 
     private static void size(RemoteViews views, float scale, float sp, int... ids) {
@@ -176,7 +173,7 @@ public class CalimaWidget extends AppWidgetProvider {
         }
     }
 
-    private static void fill(Context context, RemoteViews views, JSONObject data, long at, boolean follows, int columns) throws JSONException {
+    private static void fill(Context context, RemoteViews views, JSONObject data, long at, boolean follows, float chartWidth, float chartHeight, float scale) throws JSONException {
         JSONObject now = data.getJSONObject("current"), hourly = data.getJSONObject("hourly"), daily = data.getJSONObject("daily");
         boolean stale = System.currentTimeMillis() - at > STALE;
         String when = new SimpleDateFormat("HH:mm", Locale.ROOT).format(new Date(at));
@@ -197,18 +194,14 @@ public class CalimaWidget extends AppWidgetProvider {
         int first = 0;
         while (first < time.length() && time.getString(first).compareTo(there) <= 0) first++;
 
-        int[][] cells = {
-                {R.id.h0_time, R.id.h0_icon, R.id.h0_temp}, {R.id.h1_time, R.id.h1_icon, R.id.h1_temp}, {R.id.h2_time, R.id.h2_icon, R.id.h2_temp},
-                {R.id.h3_time, R.id.h3_icon, R.id.h3_temp}, {R.id.h4_time, R.id.h4_icon, R.id.h4_temp}, {R.id.h5_time, R.id.h5_icon, R.id.h5_temp}};
-        int[] column = {R.id.c0, R.id.c1, R.id.c2, R.id.c3, R.id.c4, R.id.c5};
-        for (int k = 0; k < column.length; k++) views.setViewVisibility(column[k], k < columns ? View.VISIBLE : View.GONE);
-        for (int k = 0; k < columns; k++) {
-            int i = first + k;
-            if (i >= time.length()) break;
-            views.setTextViewText(cells[k][0], time.getString(i).substring(11, 13) + "h");
-            views.setImageViewResource(cells[k][1], icon(hourly.getJSONArray("weather_code").getInt(i), hourly.getJSONArray("is_day").getInt(i) == 1));
-            views.setTextViewText(cells[k][2], degrees(hourly.getJSONArray("temperature_2m").getDouble(i)));
+        if (chartWidth <= 0 || chartHeight < 40) {
+            views.setViewVisibility(R.id.chart, View.GONE);
+            return;
         }
+        Chart chart = Chart.draw(context, data, first, chartWidth, chartHeight, scale);
+        if (chart == null) return;
+        int[] ids = {R.id.chart_land, R.id.chart_ridge, R.id.chart_rain, R.id.chart_ink};
+        for (int k = 0; k < ids.length; k++) views.setImageViewBitmap(ids[k], chart.layers[k]);
     }
 
     private static String degrees(double v) {
@@ -223,7 +216,7 @@ public class CalimaWidget extends AppWidgetProvider {
         }
     }
 
-    private static int icon(int code, boolean day) {
+    static int icon(int code, boolean day) {
         if (code <= 1) return day ? R.drawable.w_clear : R.drawable.w_night;
         if (code == 2) return day ? R.drawable.w_partly : R.drawable.w_partly_night;
         if (code == 45 || code == 48) return R.drawable.w_fog;

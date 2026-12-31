@@ -13,4 +13,5 @@
     <string name="location_why">The widget changes city as you move. Choose “Allow all the time” so it can do it in the background. Your coordinates are not sent to Calima.</string>
     <string name="no_location">Location not available</string>
     <string name="only_in_use">Added, but without “Allow all the time” the widget will not change city while the app is closed.</string>
+    <string name="now">Now</string>
 </resources>

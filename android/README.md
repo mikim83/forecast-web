@@ -1,6 +1,6 @@
 # Widget de Android
 
-Widget con el tiempo actual y las próximas horas de [calima.dob-world.com](https://calima.dob-world.com).
+Widget con el tiempo actual y una gráfica de las próximas 24 horas de [calima.dob-world.com](https://calima.dob-world.com).
 
 ## Instalar
 

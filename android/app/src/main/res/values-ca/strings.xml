@@ -13,4 +13,5 @@
     <string name="location_why">El widget canvia de ciutat quan et mous. Tria «Permet sempre» perquè ho pugui fer en segon pla. Les teves coordenades no s\'envien a Calima.</string>
     <string name="no_location">No es pot saber on ets</string>
     <string name="only_in_use">Afegit, però sense «Permet sempre» el widget no canviarà de ciutat amb l\'app tancada.</string>
+    <string name="now">Ara</string>
 </resources>
