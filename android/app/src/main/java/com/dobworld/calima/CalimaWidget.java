@@ -151,7 +151,7 @@ public class CalimaWidget extends AppWidgetProvider {
         float font = context.getResources().getConfiguration().fontScale;
         scale = Math.max(0.65f, Math.min(1.9f, scale)) / Math.max(1f, font);
 
-        size(views, scale, 15, R.id.city);
+        size(views, scale, 13, R.id.city);
         size(views, scale, 12, R.id.updated);
         size(views, scale, 44, R.id.temp);
         size(views, scale, 16, R.id.condition);
