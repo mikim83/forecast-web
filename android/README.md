@@ -11,7 +11,9 @@ Abre Calima, busca tu ciudad y tócala: se ofrecerá añadir el widget a la pant
 
 - Datos: `/api/forecast/<id>.json` de la web; búsqueda de ciudades: geocodificación de Open-Meteo (mismos ids).
 - Se actualiza cada 30 minutos; tocando la hora de actualización, al momento. Tocando el resto se abre la web.
-- «Seguir mi ubicación»: ubicación aproximada, también en segundo plano. El sistema la traduce a una población y con ella se\n  busca la ciudad; Calima solo recibe su id. Se revisa en cada actualización (30 min o al tocar la hora).\n- Sin dependencias: solo el SDK de Android.
+- «Seguir mi ubicación»: ubicación aproximada, también en segundo plano. El sistema la traduce a una población y con ella se
+  busca la ciudad; Calima solo recibe su id. Se revisa en cada actualización (30 min o al tocar la hora).
+- Sin dependencias: solo el SDK de Android.
 
 ## Compilar y publicar
 

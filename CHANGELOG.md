@@ -1,5 +1,8 @@
 # Cambios
 
+## Widget de Android 0.1.0 — 2026-12-31
+- Widget con el tiempo actual y las próximas 24 horas, con ciudad fija o siguiendo la ubicación. Ver [android/README.md](android/README.md).
+
 ## 0.8.2 — 2026-12-30
 - El icono, junto al nombre en la cabecera.
 - Al compartir se envía solo el nombre de la ciudad y el enlace, sin el resumen del pronóstico.
