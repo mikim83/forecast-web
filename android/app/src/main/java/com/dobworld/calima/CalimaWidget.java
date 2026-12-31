@@ -1,5 +1,6 @@
 package com.dobworld.calima;
 
+import android.annotation.TargetApi;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
@@ -138,6 +139,7 @@ public class CalimaWidget extends AppWidgetProvider {
         for (int id : ids) views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, sp * scale);
     }
 
+    @TargetApi(31)
     private static void square(RemoteViews views, float dp, int... ids) {
         for (int id : ids) {
             views.setViewLayoutWidth(id, dp, TypedValue.COMPLEX_UNIT_DIP);
