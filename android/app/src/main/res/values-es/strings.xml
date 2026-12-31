@@ -1,0 +1,17 @@
+<resources>
+    <string name="widget_description">El tiempo ahora y las próximas horas, de Calima</string>
+    <string name="search_hint">Busca una ciudad</string>
+    <string name="search">Buscar</string>
+    <string name="intro">Busca tu ciudad y tócala para añadir el widget a la pantalla de inicio.</string>
+    <string name="no_results">No se ha encontrado la ciudad</string>
+    <string name="offline">Sin conexión</string>
+    <string name="added">Ciudad guardada. Si no aparece el widget, mantén pulsada la pantalla de inicio → Widgets → Calima.</string>
+    <string name="stale">desactualizado</string>
+    <string name="loading">Cargando…</string>
+    <string name="tap_to_choose">Toca para elegir ciudad</string>
+    <string name="use_location">Seguir mi ubicación</string>
+    <string name="location_why">El widget cambia de ciudad cuando te mueves. Elige «Permitir siempre» para que pueda hacerlo en segundo plano. Tus coordenadas no se envían a Calima.</string>
+    <string name="no_location">No se puede saber dónde estás</string>
+    <string name="only_in_use">Añadido, pero sin «Permitir siempre» el widget no cambiará de ciudad con la app cerrada.</string>
+    <string name="now">Ahora</string>
+</resources>

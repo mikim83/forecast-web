@@ -1,0 +1,9 @@
+<resources>
+    <color name="paper">#f8f2e3</color>
+    <color name="ink">#1e2d24</color>
+    <color name="soft">#55604d</color>
+    <color name="hot">#a8461a</color>
+    <color name="wet">#17608f</color>
+    <color name="line">#1e2d24</color>
+    <color name="icon_background">#1e2d24</color>
+</resources>

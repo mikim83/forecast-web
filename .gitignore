@@ -6,3 +6,8 @@ dist
 test-results
 playwright-report
 e2e/package-lock.json
+
+# Android
+android/.gradle/
+android/**/build/
+*.jks
