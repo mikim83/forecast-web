@@ -6,8 +6,11 @@ import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -57,6 +60,7 @@ public class CalimaWidget extends AppWidgetProvider {
     /** Descarga y pinta un widget. No llamar desde el hilo principal. */
     static void update(Context context, AppWidgetManager manager, int id) {
         long city = Calima.cityOf(context, id);
+        if (city == Here.FOLLOW) city = Here.city(context);
         boolean failed = false;
         if (city != 0) {
             try {
@@ -72,10 +76,11 @@ public class CalimaWidget extends AppWidgetProvider {
 
     private static void render(Context context, AppWidgetManager manager, int id, boolean failed) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget);
-        int height = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110);
-        views.setViewVisibility(R.id.hours, height >= 100 ? View.VISIBLE : View.GONE);
+        fit(context, views, manager.getAppWidgetOptions(id));
 
         long city = Calima.cityOf(context, id);
+        boolean follows = city == Here.FOLLOW;
+        if (follows) city = Calima.prefs(context).getLong("here.city", 0);
         String json = Calima.prefs(context).getString("json." + id, null);
         long at = Calima.prefs(context).getLong("at." + id, 0);
         Intent open = city == 0
@@ -90,13 +95,13 @@ public class CalimaWidget extends AppWidgetProvider {
                 PendingIntent.getBroadcast(context, id, again, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
 
         if (city == 0) {
-            views.setTextViewText(R.id.condition, context.getString(R.string.tap_to_choose));
+            views.setTextViewText(R.id.condition, context.getString(follows ? R.string.no_location : R.string.tap_to_choose));
         } else if (json == null) {
             views.setTextViewText(R.id.condition, context.getString(failed ? R.string.offline : R.string.loading));
             views.setTextViewText(R.id.updated, "↻");
         } else {
             try {
-                fill(context, views, new JSONObject(json), at);
+                fill(context, views, new JSONObject(json), at, follows);
             } catch (JSONException e) {
                 views.setTextViewText(R.id.condition, context.getString(R.string.offline));
             }
@@ -104,12 +109,48 @@ public class CalimaWidget extends AppWidgetProvider {
         manager.updateAppWidget(id, views);
     }
 
-    private static void fill(Context context, RemoteViews views, JSONObject data, long at) throws JSONException {
+    /** Ajusta letra e iconos al tamaño que tiene el widget, para no dejar huecos ni cortar texto. */
+    private static void fit(Context context, RemoteViews views, Bundle options) {
+        boolean portrait = context.getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
+        int width = options.getInt(portrait ? AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH : AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 320);
+        int height = options.getInt(portrait ? AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT : AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 150);
+        boolean hours = height >= 110;
+        views.setViewVisibility(R.id.hours, hours ? View.VISIBLE : View.GONE);
+        // Medida de referencia: 320 x 150 dp (o x 90 sin las horas); manda el lado más justo
+        float scale = Math.min(width / 320f, height / (hours ? 150f : 90f));
+        float font = context.getResources().getConfiguration().fontScale;
+        scale = Math.max(0.75f, Math.min(1.55f, scale)) / Math.max(1f, font * 0.9f);
+
+        size(views, scale, 15, R.id.city);
+        size(views, scale, 12, R.id.updated);
+        size(views, scale, 44, R.id.temp);
+        size(views, scale, 16, R.id.condition);
+        size(views, scale, 15, R.id.max, R.id.min, R.id.extra);
+        size(views, scale, 12, R.id.h0_time, R.id.h1_time, R.id.h2_time, R.id.h3_time, R.id.h4_time, R.id.h5_time);
+        size(views, scale, 15, R.id.h0_temp, R.id.h1_temp, R.id.h2_temp, R.id.h3_temp, R.id.h4_temp, R.id.h5_temp);
+        if (Build.VERSION.SDK_INT >= 31) {
+            square(views, 40 * scale, R.id.icon);
+            square(views, 26 * scale, R.id.h0_icon, R.id.h1_icon, R.id.h2_icon, R.id.h3_icon, R.id.h4_icon, R.id.h5_icon);
+        }
+    }
+
+    private static void size(RemoteViews views, float scale, float sp, int... ids) {
+        for (int id : ids) views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, sp * scale);
+    }
+
+    private static void square(RemoteViews views, float dp, int... ids) {
+        for (int id : ids) {
+            views.setViewLayoutWidth(id, dp, TypedValue.COMPLEX_UNIT_DIP);
+            views.setViewLayoutHeight(id, dp, TypedValue.COMPLEX_UNIT_DIP);
+        }
+    }
+
+    private static void fill(Context context, RemoteViews views, JSONObject data, long at, boolean follows) throws JSONException {
         JSONObject now = data.getJSONObject("current"), hourly = data.getJSONObject("hourly"), daily = data.getJSONObject("daily");
         boolean stale = System.currentTimeMillis() - at > STALE;
         String when = new SimpleDateFormat("HH:mm", Locale.ROOT).format(new Date(at));
         views.setTextViewText(R.id.updated, (stale ? context.getString(R.string.stale) + " " : "↻ ") + when);
-        views.setTextViewText(R.id.city, data.getJSONObject("place").getString("name"));
+        views.setTextViewText(R.id.city, (follows ? "➤ " : "") + data.getJSONObject("place").getString("name"));
         views.setTextViewText(R.id.temp, degrees(now.getDouble("temperature_2m")));
         views.setImageViewResource(R.id.icon, icon(now.getInt("weather_code"), now.optInt("is_day", 1) == 1));
         views.setTextViewText(R.id.condition, label(now.getInt("weather_code")));

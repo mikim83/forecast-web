@@ -9,4 +9,7 @@
     <string name="stale">desactualizado</string>
     <string name="loading">Cargando…</string>
     <string name="tap_to_choose">Toca para elegir ciudad</string>
+    <string name="use_location">Seguir mi ubicación</string>
+    <string name="location_why">El widget cambia de ciudad cuando te mueves. Elige «Permitir siempre» para que pueda hacerlo en segundo plano. Tus coordenadas no se envían a Calima.</string>
+    <string name="no_location">No se puede saber dónde estás</string>
 </resources>

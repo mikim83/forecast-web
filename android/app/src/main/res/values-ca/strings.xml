@@ -9,4 +9,7 @@
     <string name="stale">desactualitzat</string>
     <string name="loading">Carregant…</string>
     <string name="tap_to_choose">Toca per triar ciutat</string>
+    <string name="use_location">Segueix la meva ubicació</string>
+    <string name="location_why">El widget canvia de ciutat quan et mous. Tria «Permet sempre» perquè ho pugui fer en segon pla. Les teves coordenades no s\'envien a Calima.</string>
+    <string name="no_location">No es pot saber on ets</string>
 </resources>

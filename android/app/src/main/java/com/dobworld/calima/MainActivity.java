@@ -1,5 +1,6 @@
 package com.dobworld.calima;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
@@ -24,6 +25,7 @@ public class MainActivity extends Activity {
     private LinearLayout results;
     private TextView status;
     private EditText query;
+    private boolean wantsFollow, askedAlways;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -56,6 +58,12 @@ public class MainActivity extends Activity {
         button.setOnClickListener(v -> search());
         page.addView(button);
 
+        Button here = new Button(this);
+        here.setText(R.string.use_location);
+        here.setOnClickListener(v -> follow());
+        page.addView(here);
+        page.addView(text(getString(R.string.location_why), 13, R.color.soft));
+
         status = text("", 14, R.color.soft);
         page.addView(status);
         results = new LinearLayout(this);
@@ -66,6 +74,31 @@ public class MainActivity extends Activity {
         scroll.setFitsSystemWindows(true);
         scroll.addView(page);
         setContentView(scroll);
+    }
+
+    /** Primero el permiso de ubicación y después, aparte (así lo exige Android), el de "permitir siempre". */
+    private void follow() {
+        wantsFollow = true;
+        if (!Here.allowed(this)) {
+            requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, 1);
+        } else if (!Here.allowedAlways(this) && !askedAlways) {
+            askedAlways = true;
+            requestPermissions(new String[]{Manifest.permission.ACCESS_BACKGROUND_LOCATION}, 2);
+        } else {
+            wantsFollow = false;
+            choose(Here.FOLLOW);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(code, permissions, results);
+        if (!wantsFollow) return;
+        if (Here.allowed(this)) follow();
+        else {
+            wantsFollow = false;
+            status.setText(R.string.no_location);
+        }
     }
 
     private TextView text(String s, int sp, int color) {
@@ -116,6 +149,7 @@ public class MainActivity extends Activity {
         Calima.prefs(this).edit().putLong("city.last", city).apply();
         results.removeAllViews();
         status.setText(R.string.loading);
+        // La posición se toma ahora, con la app en pantalla, para que el widget ya tenga ciudad
         if (widget != AppWidgetManager.INVALID_APPWIDGET_ID) {
             Calima.prefs(this).edit().putLong("city." + widget, city).remove("json." + widget).apply();
             new Thread(() -> {
@@ -127,7 +161,21 @@ public class MainActivity extends Activity {
             }).start();
             return;
         }
+        if (city == Here.FOLLOW) {
+            new Thread(() -> {
+                long found = Here.city(getApplicationContext());
+                runOnUiThread(() -> {
+                    status.setText(found == 0 ? R.string.no_location : R.string.added);
+                    if (found != 0) pin(manager);
+                });
+            }).start();
+            return;
+        }
         status.setText(R.string.added);
+        pin(manager);
+    }
+
+    private void pin(AppWidgetManager manager) {
         if (manager.isRequestPinAppWidgetSupported()) {
             // Al añadirse, el widget recibe su primera actualización y toma esta ciudad
             manager.requestPinAppWidget(new ComponentName(this, CalimaWidget.class), null, (PendingIntent) null);

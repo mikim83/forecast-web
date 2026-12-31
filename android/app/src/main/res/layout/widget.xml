@@ -3,8 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:gravity="center_vertical"
-    android:padding="12dp"
+    android:padding="14dp"
     android:background="@drawable/widget_bg">
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
@@ -14,9 +13,11 @@
             android:textSize="10sp" android:fontFamily="monospace" android:textColor="@color/soft" />
     </LinearLayout>
 
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
         <TextView android:id="@+id/temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="34sp" android:textStyle="bold" android:textColor="@color/ink" android:text="—" />
-        <ImageView android:id="@+id/icon" android:layout_width="30dp" android:layout_height="30dp" android:layout_marginStart="8dp" android:contentDescription="@null" />
+        <ImageView android:id="@+id/icon" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="8dp" android:contentDescription="@null" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingStart="8dp">
             <TextView android:id="@+id/condition" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textSize="13sp" android:textColor="@color/ink" android:text="@string/loading" />
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
@@ -27,35 +28,37 @@
         </LinearLayout>
     </LinearLayout>
 
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+
     <LinearLayout android:id="@+id/hours" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="4dp">
         <LinearLayout style="@style/Hour">
             <TextView android:id="@+id/h0_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="@color/soft" android:fontFamily="monospace" />
-            <ImageView android:id="@+id/h0_icon" android:layout_width="20dp" android:layout_height="20dp" android:contentDescription="@null" />
+            <ImageView android:id="@+id/h0_icon" android:layout_width="26dp" android:layout_height="26dp" android:contentDescription="@null" />
             <TextView android:id="@+id/h0_temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textStyle="bold" android:textColor="@color/ink" />
         </LinearLayout>
         <LinearLayout style="@style/Hour">
             <TextView android:id="@+id/h1_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="@color/soft" android:fontFamily="monospace" />
-            <ImageView android:id="@+id/h1_icon" android:layout_width="20dp" android:layout_height="20dp" android:contentDescription="@null" />
+            <ImageView android:id="@+id/h1_icon" android:layout_width="26dp" android:layout_height="26dp" android:contentDescription="@null" />
             <TextView android:id="@+id/h1_temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textStyle="bold" android:textColor="@color/ink" />
         </LinearLayout>
         <LinearLayout style="@style/Hour">
             <TextView android:id="@+id/h2_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="@color/soft" android:fontFamily="monospace" />
-            <ImageView android:id="@+id/h2_icon" android:layout_width="20dp" android:layout_height="20dp" android:contentDescription="@null" />
+            <ImageView android:id="@+id/h2_icon" android:layout_width="26dp" android:layout_height="26dp" android:contentDescription="@null" />
             <TextView android:id="@+id/h2_temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textStyle="bold" android:textColor="@color/ink" />
         </LinearLayout>
         <LinearLayout style="@style/Hour">
             <TextView android:id="@+id/h3_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="@color/soft" android:fontFamily="monospace" />
-            <ImageView android:id="@+id/h3_icon" android:layout_width="20dp" android:layout_height="20dp" android:contentDescription="@null" />
+            <ImageView android:id="@+id/h3_icon" android:layout_width="26dp" android:layout_height="26dp" android:contentDescription="@null" />
             <TextView android:id="@+id/h3_temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textStyle="bold" android:textColor="@color/ink" />
         </LinearLayout>
         <LinearLayout style="@style/Hour">
             <TextView android:id="@+id/h4_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="@color/soft" android:fontFamily="monospace" />
-            <ImageView android:id="@+id/h4_icon" android:layout_width="20dp" android:layout_height="20dp" android:contentDescription="@null" />
+            <ImageView android:id="@+id/h4_icon" android:layout_width="26dp" android:layout_height="26dp" android:contentDescription="@null" />
             <TextView android:id="@+id/h4_temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textStyle="bold" android:textColor="@color/ink" />
         </LinearLayout>
         <LinearLayout style="@style/Hour">
             <TextView android:id="@+id/h5_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="@color/soft" android:fontFamily="monospace" />
-            <ImageView android:id="@+id/h5_icon" android:layout_width="20dp" android:layout_height="20dp" android:contentDescription="@null" />
+            <ImageView android:id="@+id/h5_icon" android:layout_width="26dp" android:layout_height="26dp" android:contentDescription="@null" />
             <TextView android:id="@+id/h5_temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textStyle="bold" android:textColor="@color/ink" />
         </LinearLayout>
     </LinearLayout>
