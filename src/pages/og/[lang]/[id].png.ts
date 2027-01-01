@@ -19,7 +19,7 @@ export const GET: APIRoute = async ({ params }) => {
       else {
         const p = await placeById(Number(id), lang);
         if (!p) return new Response('Not found', { status: 404 });
-        png = cityCard(p, await forecast(p.latitude, p.longitude, p.country_code), lang);
+        png = cityCard(p, await forecast(p.latitude, p.longitude, p.country_code, p.admin3_id), lang);
       }
       if (cache.size > 300) cache.delete(cache.keys().next().value!);
       cache.set(key, (hit = { at: Date.now(), png }));

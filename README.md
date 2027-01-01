@@ -61,6 +61,10 @@ Usa la imagen oficial de Playwright (Docker), así que no instala nada en el ser
 
 `python3 scripts/cities.py` regenera las ciudades del sitemap.
 
+## Predicción de AEMET
+
+En las ciudades de España, las máximas, mínimas, cielo y probabilidad de lluvia, y la temperatura y humedad hora a hora de los primeros días, son de [AEMET](https://www.aemet.es/) (ficheros XML por municipio, sin clave; `src/lib/aemet.ts`). El código de municipio sale de `src/data/ine.json` (`scripts/ine_codes.py`). Lo demás, y todo lo de fuera de España, es de Open-Meteo.
+
 ## Avisos
 
 AEMET (España, con `AEMET_API_KEY` en `~/.config/forecast/app.env`), NOAA (EE. UU.) y Environment Canada. En el resto de países no se muestra nada: nunca se afirma que no haya avisos.

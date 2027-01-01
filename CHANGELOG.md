@@ -1,5 +1,8 @@
 # Cambios
 
+## 0.9.0 — 2027-01-01
+- Ciudades de España: máximas, mínimas, cielo y probabilidad de lluvia de AEMET, y temperatura y humedad hora a hora mientras las da. La curva de cada día completo se ajusta a su mínima y máxima. Si AEMET falla, sigue Open-Meteo.
+
 ## Widget de Android 0.1.0 — 2026-12-31
 - Widget con el tiempo actual y las próximas 24 horas, con ciudad fija o siguiendo la ubicación. Ver [android/README.md](android/README.md).
 

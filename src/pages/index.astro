@@ -17,7 +17,7 @@ let failed = false;
 try {
   const direct = await placeFromQuery(Astro.url.searchParams, lang, Astro.request.headers.get('cf-ipcountry'));
   place = asked ? direct! : await visitorPlace(Astro.request.headers, lang);
-  if (place) data = await forecast(place.latitude, place.longitude, place.country_code);
+  if (place) data = await forecast(place.latitude, place.longitude, place.country_code, place.admin3_id);
 } catch { failed = true; }
 if (failed) Astro.response.status = 503;
 else if (asked && !place) Astro.response.status = 404;

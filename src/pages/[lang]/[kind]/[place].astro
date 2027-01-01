@@ -23,7 +23,7 @@ try {
     const others = LANGS.filter((x) => x !== lang);
     const [twins, weather] = await Promise.all([
       Promise.all(others.map((x) => placeById(id, x).then((p) => p && [x, placePath(p, x)]).catch(() => null))),
-      forecast(place.latitude, place.longitude, place.country_code),
+      forecast(place.latitude, place.longitude, place.country_code, place.admin3_id),
     ]);
     alt = { [lang]: canonical, ...Object.fromEntries(twins.filter((x) => !!x)) };
     data = weather;

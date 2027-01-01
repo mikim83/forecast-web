@@ -25,6 +25,20 @@ test('?format=json y md', async ({ request }) => {
   expect(await md.text()).not.toMatch(/\b(NaN|undefined|null)\b/);
 });
 
+test('ciudades de España: máximas y mínimas de AEMET, y la curva coincide', async ({ request }) => {
+  const f = await (await get(request, '/api/forecast/3109402.json?lang=es')).json();
+  expect(f.official).toBe('AEMET');
+  expect(f.attribution).toContain('AEMET');
+  if (!process.env.FAKE) return;
+  expect(f.daily.temperature_2m_max).toEqual(Array(7).fill(21));
+  expect(f.daily.temperature_2m_min).toEqual(Array(7).fill(3));
+  // El primer día completo de la curva llega justo a esos extremos
+  const tomorrow = f.daily.time[1];
+  const temps = f.hourly.temperature_2m.filter((_, i) => f.hourly.time[i].startsWith(tomorrow));
+  expect([Math.min(...temps), Math.max(...temps)]).toEqual([3, 21]);
+  expect(await (await get(request, '/es/tiempo/x-3109402.md')).text()).toContain('AEMET');
+});
+
 test('ubicación del visitante por cabeceras de Cloudflare', async ({ request }) => {
   const res = await get(request, '/', { 'cf-iplatitude': '40.4165', 'cf-iplongitude': '-3.7026', 'cf-ipcity': 'Madrid', 'cf-ipcountry': 'ES', 'accept-language': 'es' });
   expect(await res.text()).toContain('estás cerca de Madrid');

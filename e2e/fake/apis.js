@@ -9,6 +9,7 @@ const PLACES = {
   3128760: ['Barcelona', 41.39, 2.16, 'ES', 'Cataluña', 'España'],
   3121456: ['Girona', 41.98, 2.82, 'ES', 'Cataluña', 'España'],
   3118514: ['Lleida', 41.62, 0.63, 'ES', 'Cataluña', 'España'],
+  3109402: ['Cerdanyola del Vallès', 41.49, 2.14, 'ES', 'Cataluña', 'España', 6356285],
   3117735: ['Madrid', 40.42, -3.7, 'ES', 'Comunidad de Madrid', 'España'],
   2988507: ['Paris', 48.85, 2.35, 'FR', 'Île-de-France', 'Francia'],
   4717560: ['Paris', 33.66, -95.56, 'US', 'Texas', 'Estados Unidos'],
@@ -20,8 +21,8 @@ function place(id, lang) {
   const known = PLACES[id];
   const city = cities.find((c) => c.id === id);
   if (!known && !city) return null;
-  const [name, latitude, longitude, country_code, admin1, country] = known ?? [city.en, 40, 0, 'XX', '', ''];
-  return { id, name: city?.[lang] ?? name, latitude, longitude, country_code, admin1, country, elevation: 12, timezone: 'Europe/Madrid' };
+  const [name, latitude, longitude, country_code, admin1, country, admin3_id] = known ?? [city.en, 40, 0, 'XX', '', ''];
+  return { id, name: city?.[lang] ?? name, latitude, longitude, country_code, admin1, country, admin3_id, elevation: 12, timezone: 'Europe/Madrid' };
 }
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -97,6 +98,15 @@ const spanish = () => tar([
   cap({ level: 'rojo', code: 'TO', start: madrid(-3, 0), end: madrid(-2, 0), lat: 40.42, lon: -3.7, description: 'Caducado.' }),
 ]);
 
+/** Predicción de municipio de AEMET: 7 días con 21/3 grados y las horas de los dos primeros. */
+function aemetXml(hourly) {
+  const days = Array.from({ length: hourly ? 2 : 7 }, (_, i) => iso(new Date(Date.now() + i * 86400_000)));
+  const body = (day) => (hourly
+    ? Array.from({ length: 24 }, (_, h) => pad(h)).map((h) => `<estado_cielo periodo="${h}" descripcion="Despejado">11</estado_cielo><temperatura periodo="${h}">${5 + Math.round(Number(h) / 2)}</temperatura><humedad_relativa periodo="${h}">55</humedad_relativa>`).join('') + '<prob_precipitacion periodo="0107">15</prob_precipitacion>'
+    : '<prob_precipitacion periodo="00-24">5</prob_precipitacion><estado_cielo periodo="00-24" descripcion="Poco nuboso">12</estado_cielo><temperatura><maxima>21</maxima><minima>3</minima></temperatura>');
+  return `<?xml version="1.0"?><root><prediccion>${days.map((d) => `<dia fecha="${d}">${body(d)}</dia>`).join('')}</prediccion></root>`;
+}
+
 /** Devuelve { status, body } (o { status, raw }), o null si la URL no es de una API simulada. */
 exports.handle = (href) => {
   const url = new URL(href);
@@ -105,6 +115,7 @@ exports.handle = (href) => {
   if (url.hostname === 'opendata.aemet.es') {
     return url.pathname.includes('/avisos_cap/') ? { status: 200, body: { estado: 200, datos: 'https://opendata.aemet.es/opendata/sh/avisos' } } : { status: 200, raw: spanish() };
   }
+  if (url.hostname === 'www.aemet.es') return { status: 200, raw: aemetXml(url.pathname.includes('municipios_h')) };
   if (url.hostname === 'api.weather.gov') {
     const here = q.get('point')?.startsWith('40.71');
     return { status: 200, body: { features: here ? [{ properties: { status: 'Actual', messageType: 'Alert', severity: 'Severe', event: 'Winter Storm Warning', description: 'Heavy snow.', instruction: '', onset: madrid(0, 0), ends: madrid(1, 12) } }] : [] } };

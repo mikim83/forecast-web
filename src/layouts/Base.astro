@@ -9,10 +9,10 @@ import Install from '../components/Install.astro';
 import { MODEL_NAMES } from '../lib/models';
 import { T, LANGS, NAME, OG_LOCALE, type Lang } from '../lib/i18n';
 
-interface Props { lang: Lang; title: string; description: string; path?: string; alternates?: Partial<Record<Lang, string>>; markdown?: string; jsonld?: object; noindex?: boolean; image?: number; json?: string; data?: { fetched_at: string; timezone: string; model?: string } | null; country?: string; xdefault?: string; }
+interface Props { lang: Lang; title: string; description: string; path?: string; alternates?: Partial<Record<Lang, string>>; markdown?: string; jsonld?: object; noindex?: boolean; image?: number; json?: string; data?: { fetched_at: string; timezone: string; model?: string; official?: string } | null; country?: string; xdefault?: string; }
 const { lang, title, description, path, alternates, markdown, jsonld, noindex, image, json, data, country, xdefault = alternates?.en } = Astro.props;
 const t = T[lang];
-const modelText = data?.model && country
+const modelText = data?.official ? t.official : data?.model && country
   ? t.verified(MODEL_NAMES[data.model] ?? data.model, new Intl.DisplayNames(t.locale, { type: 'region' }).of(country) ?? country)
   : t.model;
 // Hora de la descarga, en la zona horaria del lugar consultado
@@ -100,7 +100,7 @@ const others = LANGS.filter((l) => l !== lang);
     <footer>
       <Install lang={lang} />
       {data && <p>{modelText}.<br />{t.updated}: <time datetime={data.fetched_at}>{updated}</time> ({t.localTime.toLowerCase()})</p>}
-      {t.source}: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0) · GeoNames
+      {t.source}: {data?.official && <Fragment><a href="https://www.aemet.es/" rel="noopener">AEMET</a> · </Fragment>}<a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (CC BY 4.0) · GeoNames
     </footer>
   </div>
 </body>

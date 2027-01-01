@@ -1,10 +1,13 @@
 import { KIND, type Lang } from './i18n';
+import { aemetFor, applyAemet } from './aemet';
 import { modelFor, merge, VERIFIED } from './models';
 import { charge } from './quota';
 
 export interface Place {
   id?: number; name: string; admin1?: string; country?: string; country_code?: string;
   latitude: number; longitude: number; elevation?: number; timezone?: string;
+  /** Id de GeoNames del municipio. */
+  admin3_id?: number;
 }
 export interface Forecast {
   timezone: string; elevation: number;
@@ -12,6 +15,8 @@ export interface Forecast {
   fetched_at: string;
   /** Modelo verificado para el país, si lo hay; si no, selección automática. */
   model?: string;
+  /** Presente cuando las temperaturas y el cielo son de AEMET. */
+  official?: 'AEMET';
   current: Record<string, number> & { time: string };
   hourly: Record<string, number[]> & { time: string[] };
   daily: Record<string, number[]> & { time: string[]; sunrise: any; sunset: any };
@@ -90,7 +95,12 @@ export async function postcodePlace(zip: string, cc: string, lang: Lang): Promis
   }
 }
 
-export async function forecast(lat: number, lon: number, country?: string): Promise<Forecast> {
+export async function forecast(lat: number, lon: number, country?: string, area?: number): Promise<Forecast> {
+  const [base, aemet] = await Promise.all([models(lat, lon, country), aemetFor(country, area)]);
+  return aemet ? { ...applyAemet(base, aemet), official: 'AEMET' } : base;
+}
+
+async function models(lat: number, lon: number, country?: string): Promise<Forecast> {
   const q = new URLSearchParams({
     latitude: lat.toFixed(2), longitude: lon.toFixed(2), timezone: 'auto', forecast_days: '7', forecast_hours: '48',
     current: 'temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,is_day',
