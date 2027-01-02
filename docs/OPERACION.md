@@ -13,7 +13,7 @@ Comprobar que responde:
 
 | Fichero | Para qué | Si falta |
 | --- | --- | --- |
-| `~/.config/forecast/app.env` | `AEMET_API_KEY=…` (avisos de España) | España queda sin avisos |
+| `~/.config/forecast/app.env` | `AEMET_API_KEY=…` (respaldo de los avisos de España) | Sin respaldo si falla el RSS de AEMET |
 | `~/.config/forecast/waf.env` | `WAF_TRUSTED=…` (pruebas contra la web pública) | `PROD=1` no arranca |
 
 Ambos con permisos 600. Nunca se suben al repositorio.
@@ -85,7 +85,7 @@ Regenerar las ciudades del sitemap: `python3 scripts/cities.py`, y reconstruir.
 | Error 1015 de Cloudflare | Demasiadas peticiones desde una IP (por ejemplo, pruebas contra la web pública sin la cabecera WAF) |
 | 429 | Límite de nginx: 5 peticiones/s por IP, con ráfaga de 30 |
 | 503 "no disponible" | Open-Meteo no responde, o se ha agotado el presupuesto diario o el cupo del visitante |
-| No salen avisos en España | Falta `AEMET_API_KEY`, o AEMET lleva más de 3 h sin responder (`avisos aemet` en el registro) |
+| No salen avisos en España | AEMET lleva más de 3 h sin responder, tanto el RSS como OpenData (`avisos aemet` en el registro) |
 | La portada no acierta la ciudad | Faltan las cabeceras de ubicación de Cloudflare |
 
 ## Publicar una versión

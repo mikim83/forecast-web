@@ -40,7 +40,7 @@ const get = async (url: string, headers: Record<string, string> = UA) => {
   return res;
 };
 
-// ---------- AEMET: un paquete con todos los avisos de España ----------
+// ---------- AEMET: RSS público (un CAP por zona) y, de respaldo, el paquete de OpenData ----------
 
 const KIND: Record<string, Record<Lang, string>> = {
   VI: { ca: 'Vent', es: 'Viento', en: 'Wind' },
@@ -98,7 +98,35 @@ let spain: { at: number; zones: Zone[] } | null = null;
 let loading: Promise<void> | null = null;
 let failedAt = 0;
 
-async function loadSpain(key: string) {
+const RSS = 'https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/rss/CAP_AFAE_wah_RSS.xml';
+const CAP_BASE = 'https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/';
+/** Un CAP publicado no cambia: solo se descargan los nuevos. */
+let caps = new Map<string, Zone | null>();
+
+async function loadRss() {
+  const rss = await (await get(RSS, {})).text();
+  if (!rss.includes('<channel>')) throw new Error('el RSS no es válido');
+  const links = [...new Set([...rss.matchAll(/<link>([^<]+)<\/link>/g)].map((m) => m[1].trim()).filter((u) => u.startsWith(CAP_BASE)))];
+  const next = new Map<string, Zone | null>();
+  const queue = links.slice(0, 1500);
+  // Si falla uno solo se da por fallida la consulta: media lista de avisos engaña
+  await Promise.all(Array.from({ length: 8 }, async () => {
+    for (let url = queue.pop(); url; url = queue.pop()) {
+      const known = caps.get(url);
+      next.set(url, known !== undefined ? known : parseCap(await (await get(url, {})).text()));
+    }
+  }));
+  caps = next;
+  spain = { at: Date.now(), zones: [...next.values()].filter((z): z is Zone => !!z) };
+}
+
+async function loadSpain(key?: string) {
+  try {
+    return await loadRss();
+  } catch (e) {
+    if (!key) throw e;
+    console.error('avisos aemet rss', (e as Error).message);
+  }
   const index = await (await get('https://opendata.aemet.es/opendata/api/avisos_cap/ultimoelaborado/area/esp', { api_key: key })).json();
   // 404 de AEMET: no hay ningún boletín de avisos en vigor
   if (index.estado === 404) { spain = { at: Date.now(), zones: [] }; return; }
@@ -110,7 +138,6 @@ async function loadSpain(key: string) {
 
 async function aemet(lat: number, lon: number, lang: Lang): Promise<Warning[] | null> {
   const key = process.env.AEMET_API_KEY;
-  if (!key) return null;
   const age = spain ? Date.now() - spain.at : Infinity;
   if (age > TTL && !loading && Date.now() - failedAt > 2 * 60_000) {
     loading = loadSpain(key)

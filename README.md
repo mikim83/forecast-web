@@ -67,6 +67,6 @@ En las ciudades de España, las máximas, mínimas, cielo y probabilidad de lluv
 
 ## Avisos
 
-AEMET (España, con `AEMET_API_KEY` en `~/.config/forecast/app.env`), NOAA (EE. UU.) y Environment Canada. En el resto de países no se muestra nada: nunca se afirma que no haya avisos.
+AEMET (España: RSS público; si falla, OpenData con `AEMET_API_KEY` de `~/.config/forecast/app.env`), NOAA (EE. UU.) y Environment Canada. En el resto de países no se muestra nada: nunca se afirma que no haya avisos.
 
 Límites: caché en memoria (15 min para la previsión) y tope de 8.000 llamadas diarias a Open-Meteo y zippopotam.us.

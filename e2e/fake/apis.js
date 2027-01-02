@@ -91,12 +91,15 @@ function tar(files) {
 }
 
 // Barcelona: viento naranja desde hoy y lluvia amarilla mañana. Girona y Madrid: ninguno vigente
-const spanish = () => tar([
+const spanish = () => [
   cap({ level: 'amarillo', code: 'PR', start: madrid(1, 13), end: madrid(1, 20), lat: 41.39, lon: 2.16, description: 'Acumulada en 1 hora: 20 mm.' }),
   cap({ level: 'naranja', code: 'VI', start: madrid(0, 0), end: madrid(1, 16), lat: 41.39, lon: 2.16, description: 'Rachas máximas: 90 km/h. <script>window.x=1</script>'.replace(/</g, '&lt;') }),
   cap({ level: 'verde', code: 'NE', start: madrid(0, 0), end: madrid(1, 20), lat: 41.39, lon: 2.16, description: 'Sin aviso.' }),
   cap({ level: 'rojo', code: 'TO', start: madrid(-3, 0), end: madrid(-2, 0), lat: 40.42, lon: -3.7, description: 'Caducado.' }),
-]);
+];
+
+const CAPS = 'https://www.aemet.es/documentos_d/eltiempo/prediccion/avisos/cap/';
+const rss = () => `<rss><channel>${spanish().map((_, i) => `<item><link>${CAPS}aviso${i}.xml</link></item>`).join('')}</channel></rss>`;
 
 /** Predicción de municipio de AEMET: 7 días con 21/3 grados y las horas de los dos primeros. */
 function aemetXml(hourly) {
@@ -113,8 +116,10 @@ exports.handle = (href) => {
   const q = url.searchParams;
   const lang = q.get('language') ?? 'en';
   if (url.hostname === 'opendata.aemet.es') {
-    return url.pathname.includes('/avisos_cap/') ? { status: 200, body: { estado: 200, datos: 'https://opendata.aemet.es/opendata/sh/avisos' } } : { status: 200, raw: spanish() };
+    return url.pathname.includes('/avisos_cap/') ? { status: 200, body: { estado: 200, datos: 'https://opendata.aemet.es/opendata/sh/avisos' } } : { status: 200, raw: tar(spanish()) };
   }
+  if (url.pathname.endsWith('_RSS.xml')) return { status: 200, raw: rss() };
+  if (href.startsWith(CAPS)) return { status: 200, raw: spanish()[Number(/aviso(\d+)\.xml$/.exec(href)[1])] };
   if (url.hostname === 'www.aemet.es') return { status: 200, raw: aemetXml(url.pathname.includes('municipios_h')) };
   if (url.hostname === 'api.weather.gov') {
     const here = q.get('point')?.startsWith('40.71');

@@ -62,7 +62,7 @@ Open-Meteo elige modelo automáticamente. `scripts/verify_models.py` compara los
 
 | País | Fuente | Notas |
 | --- | --- | --- |
-| España | AEMET | Un paquete CAP con los polígonos de todas las zonas. Necesita `AEMET_API_KEY` |
+| España | AEMET | RSS público con un CAP (con sus polígonos) por zona; respaldo: paquete de OpenData, con `AEMET_API_KEY` |
 | EE. UU. y Puerto Rico | NOAA (National Weather Service) | Consulta por punto |
 | Canadá | Environment and Climate Change Canada | Consulta por zona y comprobación del polígono |
 
